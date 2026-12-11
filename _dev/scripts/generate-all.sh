@@ -124,9 +124,15 @@ inject_devcontainer() {
     echo "  Error: devcontainer type '${dc_type}' not found in _dev/_devcontainers/" >&2
     exit 1
   fi
+  # Optional for cmk25-split: start the Checkmk container only on demand.
+  local cmk_on_demand
+  cmk_on_demand=$(grep '^RMKS_CMK_ON_DEMAND=' "${env_file}" | cut -d= -f2 | tr -d '[:space:]' || true)
+  [[ "${cmk_on_demand}" == "true" ]] || cmk_on_demand=false
+
   echo "  ↳ Injecting devcontainer '${dc_type}' ..."
   "${COPIER}" copy --overwrite --defaults \
     --data "example_name=${name}" \
+    --data "cmk_on_demand=${cmk_on_demand}" \
     "${dc_src}" "${src}/template"
   rm -f "${src}/template/.copier-devcontainer-answers.yml"
 }

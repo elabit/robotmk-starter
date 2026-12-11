@@ -6,21 +6,78 @@ This repository is the hands-on environment for the [**Robotmk Masterclass** cou
 [Robot Framework](https://robotframework.org/) and synthetic monitoring with
 [Robotmk](https://www.robotmk.org) and [Checkmk](https://checkmk.com).
 
-It starts two containers: a Checkmk site and a separate machine that the site monitors.
+The lab has two containers:
 
-You work on the **monitored machine**/container, so server and target are as separate as they are
-outside.
+| Container | Function |
+|---|---|
+| `host` | The machine that you work on. Checkmk monitors this machine. |
+| `cmk` | The Checkmk site. It does not start with the lab. You start it on day 4. |
+
+The two containers are separate machines. A real monitoring server and a real monitored
+machine are also separate.
 
 {% include 'how-to-run-lab.partial.md' %}
 
-## Reaching Checkmk
+## Days 1 to 3: work without Checkmk
 
-The desktop opens right away; Checkmk needs another one to two minutes to start.
-When it is ready, it opens in a new browser tab by itself. If your browser blocks
-that tab, open the **PORTS** tab in VS Code and click the globe icon next to
-**Checkmk** (port 5000). Until Checkmk is ready, port 5000 is not listed there.
+On days 1 to 3, you do not use Checkmk. The lab does not start Checkmk.
+For this reason, the lab needs less memory. A 2-core machine is sufficient.
 
-Log in as `cmkadmin` with the password `cmk`.
+> **Note:** Use a 2-core machine on days 1 to 3.
+> With a 2-core machine, your free Codespaces hours last two times longer than with a 4-core machine.
+
+## Start Checkmk (day 4)
+
+Do these two procedures at the start of day 4.
+
+> **CAUTION:** Do not delete your codespace. If you delete it, you lose all your work.
+> To change the machine, use only the procedure that follows.
+
+### Procedure 1: Change the machine type to 4 cores
+
+Checkmk needs more memory. For this reason, you must change the machine type first.
+Your files stay in the codespace.
+
+1. Go to <https://github.com/codespaces>.
+2. Find the codespace of this lab.
+3. Click the three dots (**…**) on the right side of the codespace.
+4. Click **Change machine type**.
+5. Select **4-core**.
+6. Click **Update codespace**.
+7. If GitHub asks you to restart the codespace now, accept the restart.
+8. Open the codespace again. Wait until the desktop shows.
+
+### Procedure 2: Start Checkmk
+
+1. Open a terminal. You can use the VS Code terminal or the terminal on the desktop.
+2. Type this command, then push the Enter key:
+
+   ```bash
+   cmk-start
+   ```
+
+3. Wait. The first start downloads Checkmk. This can take up to 5 minutes.
+4. Make sure that Checkmk opens in a new browser tab.
+5. If no browser tab opens, do these steps:
+   1. In VS Code, click the **PORTS** tab.
+   2. Find the line **Checkmk** (port 5000).
+   3. Click the globe icon in this line.
+
+   > **Note:** Port 5000 shows in the **PORTS** tab only when Checkmk is ready.
+
+6. Log in to Checkmk:
+
+   | Field | Value |
+   |---|---|
+   | Username | `cmkadmin` |
+   | Password | `cmk` |
+
+### After a restart
+
+You type `cmk-start` one time only. After a restart of the codespace, Checkmk starts
+automatically. It is not necessary to type `cmk-start` again.
+
+After a restart, Checkmk needs approximately 2 minutes until it is ready.
 
 ## Links
 

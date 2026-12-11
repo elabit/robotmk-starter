@@ -2,6 +2,9 @@
   "name": "rmk-mc",
   "dockerComposeFile": "docker-compose.yml",
   "service": "host",
+  // Checkmk on demand: only the host starts with the codespace. The learner
+  // starts the cmk service later with `cmk-start` (RMKS_CMK_ON_DEMAND=true).
+  "runServices": ["host"],
   "workspaceFolder": "/workspaces",
   "overrideCommand": false,
   "remoteUser": "root",

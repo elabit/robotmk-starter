@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Starts the Checkmk container of this lab.
+#
+# For labs generated with RMKS_CMK_ON_DEMAND=true, the codespace starts without
+# Checkmk (runServices: ["host"]). A course that works for days without
+# Checkmk then runs on a smaller machine and pulls the image only on the day it
+# is needed. The learner types `cmk-start` on that day; the rest is automatic:
+# checkmk-port.service waits for the site, skips the trial gate and opens 5000.
+#
+# Three cases:
+#   - Checkmk runs already          -> say so, change nothing.
+#   - Checkmk exists, but stopped   -> `docker start` it. Never `compose up`
+#     here: a different compose version can compute a different config hash,
+#     recreate the container, and the learner loses everything they configured.
+#   - No Checkmk container yet      -> `docker compose up` the cmk service into
+#     the SAME compose project as this container, so it joins the same network
+#     and resolves as `cmk`.
+#
+# It also leaves a marker. checkmk-resume.service reads it on every boot, so
+# after the codespace restarts, Checkmk starts again without a second command.
+set -euo pipefail
+
+MARKER=/var/lib/lab/checkmk-wanted
+COMPOSE_FILE=/usr/local/share/lab/docker-compose.yml
+
+# This container's own compose project. The hostname is the container ID.
+project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$(hostname)" 2>/dev/null || true)
+if [ -z "$project" ]; then
+  echo "Error: cmk-start cannot find the lab containers." >&2
+  echo "Use cmk-start only in the lab terminal." >&2
+  exit 1
+fi
+
+filter=(--filter "label=com.docker.compose.project=${project}" --filter "label=com.docker.compose.service=cmk")
+running=$(docker ps -q "${filter[@]}")
+stopped=$(docker ps -aq --filter status=exited --filter status=created "${filter[@]}")
+
+if [ -n "$running" ]; then
+  echo "Checkmk runs already."
+elif [ -n "$stopped" ]; then
+  echo "Checkmk starts. This takes approximately 2 minutes."
+  docker start $stopped >/dev/null
+else
+  echo "Checkmk starts for the first time."
+  echo "The lab downloads Checkmk first. This can take up to 5 minutes."
+  docker compose -p "$project" -f "$COMPOSE_FILE" up -d --no-deps cmk
+fi
+
+mkdir -p "$(dirname "$MARKER")"
+touch "$MARKER"
+
+echo
+echo "When Checkmk is ready, it opens in a new browser tab."
+echo "If no tab opens, use the PORTS tab in VS Code (port 5000)."
+echo "User name: cmkadmin    Password: cmk"

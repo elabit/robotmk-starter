@@ -18,3 +18,12 @@ _answers_file: .copier-devcontainer-answers.yml
 example_name:
   type: str
   default: "example"
+
+# true: the codespace starts WITHOUT the Checkmk container. The learner starts
+# it later with `cmk-start`. Set per lab with RMKS_CMK_ON_DEMAND=true in
+# template/.env (read by generate-all.sh). For courses that work for days
+# without Checkmk: they run on a smaller machine and pull the image only when
+# it is needed.
+cmk_on_demand:
+  type: bool
+  default: false

@@ -57,17 +57,30 @@ RUN set -eux; \
     install -m 0755 /tmp/docker/docker /usr/local/bin/docker; \
     rm -rf /tmp/docker.tgz /tmp/docker
 
+# The compose plugin and a copy of the lab's compose file, for cmk-start: labs
+# with Checkmk on demand bring up the cmk service from in here, into the same
+# compose project. The copy lives in the image, not in the workspace, so a
+# learner cannot break cmk-start by editing or deleting workspace files.
+ARG DOCKER_COMPOSE_VERSION=v2.32.4
+RUN set -eux; \
+    mkdir -p /usr/local/lib/docker/cli-plugins; \
+    curl -fsSL "https://github.com/docker/compose/releases/download/${DOCKER_COMPOSE_VERSION}/docker-compose-linux-$(uname -m)" \
+      -o /usr/local/lib/docker/cli-plugins/docker-compose; \
+    chmod 0755 /usr/local/lib/docker/cli-plugins/docker-compose
+COPY docker-compose.yml /usr/local/share/lab/docker-compose.yml
+
 COPY nginx/checkmk.conf /etc/nginx/sites-available/checkmk
 RUN rm -f /etc/nginx/sites-enabled/default \
  && ln -sf /etc/nginx/sites-available/checkmk /etc/nginx/sites-enabled/checkmk
 
 COPY cmk-shell /usr/local/bin/cmk-shell
 COPY cmk-skip-trial-gate /usr/local/bin/cmk-skip-trial-gate
+COPY cmk-start /usr/local/bin/cmk-start
 COPY fluxbox/ /root/.fluxbox/
 COPY units/*.service /etc/systemd/system/
 RUN systemctl disable nginx 2>/dev/null || true; \
     systemctl mask nginx; \
-    systemctl enable vncserver fluxbox novnc desktop-session checkmk-port
+    systemctl enable vncserver fluxbox novnc desktop-session checkmk-port checkmk-resume
 
 STOPSIGNAL SIGRTMIN+3
 ENTRYPOINT ["/sbin/init"]

@@ -39,6 +39,7 @@ den passenden Devcontainer-Typ. Kein separates `.devcontainer-type`-File nötig.
 | `desktop` | `desktop` | Python-Image + noVNC-Desktop |
 | `headless` | `headless` | Python-Image, kein VNC |
 | `cmk25` | `cmk25` | Checkmk Pro 2.5 + desktop-lite + RCC |
+| `cmk25-split` | `cmk25-split` | Zwei Container: Checkmk Pro 2.5 (`cmk`) und überwachter Debian-Host mit systemd + Desktop (`host`) |
 | nicht gesetzt / keine `.env` | — | Injektion übersprungen |
 
 ### VNC-Auflösung (`VNC_RESOLUTION`)
@@ -97,6 +98,33 @@ RMKS_DEVCONTAINER=cmk25
 ```
 
 Damit wird der `cmk25`-Typ injiziert.
+
+### `cmk25-split`: Checkmk erreichbar machen und bei Bedarf starten
+
+Codespaces leitet nur Ports weiter, die im Host-Container lauschen. `checkmk-port.service`
+(nginx) lauscht dort auf 5000 und reicht an `cmk:5000` weiter. Vorher wartet die Unit, bis
+Checkmk antwortet, und überspringt mit `cmk-skip-trial-gate` die Trial-Abfrage.
+
+- **5000 steht absichtlich nicht in `forwardPorts`.** Ein fest eingetragener Port ohne
+  Listener beim Start bleibt in Codespaces dauerhaft auf 502. Codespaces erkennt ihn selbst,
+  sobald nginx lauscht (`onAutoForward: openBrowserOnce`).
+- **`cmk-skip-trial-gate`** nutzt ein internes Checkmk-Modul
+  (`cmk.utils.nonfree.pro.licensing.trial_mode_selection`). Nach einem Update des
+  Checkmk-Images prüfen; Fehler stehen in `journalctl -u checkmk-port`.
+
+**Checkmk bei Bedarf** (`RMKS_CMK_ON_DEMAND=true` in `template/.env`, Copier-Variable
+`cmk_on_demand`): Der Codespace startet nur den Host (`runServices: ["host"]`). Für Kurse,
+die tagelang ohne Checkmk arbeiten: kleinere Maschine, Image-Download erst am Tag X.
+
+- `cmk-start` (im Host) startet den `cmk`-Service per `docker compose -p <eigenes Projekt>`
+  ins selbe Netzwerk. Die Compose-Datei liegt dafür als Kopie im Image
+  (`/usr/local/share/lab/`). Existiert der Container schon, nutzt es `docker start`, nie
+  `compose up`: ein abweichender Config-Hash würde ihn neu anlegen und die Site löschen.
+- `cmk-start` setzt `/var/lib/lab/checkmk-wanted`; `checkmk-resume.service` startet Checkmk
+  damit nach jedem Neustart des Codespace wieder. Ein **Rebuild** löscht die Markierung,
+  dann ist `cmk-start` erneut nötig.
+- Teilnehmer-Doku (ASD-STE100): Abschnitt „Start Checkmk (day 4)“ in
+  `_dev/_labs/rmk-mc/README.partial.md`.
 
 ### Codespaces-Badge in Sub-Repos
 

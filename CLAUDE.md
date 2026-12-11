@@ -19,6 +19,7 @@ Each source is a Copier template: `copier.yml` (`_subdirectory: template`), `tem
 
 - **`conda.yaml` + versions table**: from `_dev/_environments/<RMKS_ENVIRONMENT>/`. The env name is also the RCC holotree space name.
 - **`.devcontainer/`**: from `_dev/_devcontainers/<RMKS_DEVCONTAINER>/`: `desktop`, `headless`, `cmk25` (labs, Checkmk Pro 2.5), `cmk25-split`. Not set means no devcontainer.
+  `cmk25-split` with `RMKS_CMK_ON_DEMAND=true` starts without the Checkmk container; the learner runs `cmk-start`. Port 5000 must stay out of `forwardPorts` (see `_dev/devcontainer.md`). Learner-facing lab docs follow ASD-STE100.
 - **`README.md`**: `_dev/_shared/README.md.jinja` includes the source's `README.partial.md`. The partial sits next to `copier.yml`, not in `template/`, because Copier resolves includes from the source root. Labs include `how-to-run-lab.partial.md`; examples include `how-to-run.partial.md`. Templates have no partial and get no README.
 - Both `RMKS_*` keys are read from `template/.env` (optional `VNC_RESOLUTION` for `desktop`).
 - **os/**: works differently. There is no `.env`/RMKS convention. `devcontainer.json`/`ansible.cfg` are written by hand in the source; `oncreate.sh`/`postcreate.sh` are injected from `_dev/_os_common`; the base image comes from `<SLUG-UPPER>_IMAGE` in `versions.env` (the exception is rhel, which uses `RHEL_COMPAT_IMAGE`). `render_os_readme_partial.py` builds the README package list from `_dev/_ansible/roles/browser-deps/tasks/<family>.yml`, so edit the Ansible role, not the README.
