@@ -1,0 +1,2 @@
+# create a dedicated output dir for each execution
+output-dir = { expr = "f'results/run-{datetime.now().strftime(\"%d-%m-%Y-%H.%M.%S\")}'" }

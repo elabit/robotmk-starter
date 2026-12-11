@@ -1,0 +1,7 @@
+tasks:
+  Run all tasks:
+    shell: python -m robot tests.robot
+environmentConfigs:
+  - conda.yaml
+
+artifactsDir: output  

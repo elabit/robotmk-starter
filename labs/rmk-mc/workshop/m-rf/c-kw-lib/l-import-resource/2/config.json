@@ -1,0 +1,29 @@
+{
+    "name": "Example",
+    "description": "readme.md",
+    "files": [
+        {
+            "fileName": "suite.robot",
+            "hidden": false
+        },
+        {
+            "fileName": "app_keywords.resource",
+            "hidden": false
+        },
+        {
+            "fileName": "validation_keywords.resource",
+            "hidden": false
+        },
+        {
+            "fileName": "variables.resource",
+            "hidden": false
+        }
+    ],
+    "robotArgs": {
+        "loglevel": "TRACE:INFO"
+    },
+    "robotVersion": "7.2",
+    "requirements": [
+      
+    ]
+}

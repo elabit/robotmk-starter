@@ -1,0 +1,38 @@
+network:
+    dns-lookup:
+    - anaconda.org
+    - conda.anaconda.org
+    - files.pythonhosted.org  
+    - playwright.azureedge.net  
+    - playwright-akamai.azureedge.net  
+    - playwright-verizon.azureedge.net
+    - registry.npmjs.org
+    - pypi.org  
+    - github.com
+    - raw.githubusercontent.com
+    - update.code.visualstudio.com
+    - vscode.download.prss.microsoft.com
+    - ms-vscode.gallery.vsassets.io
+    - marketplace.visualstudio.com
+    - www.robotmk.org
+    tls-verify:
+    - anaconda.org
+    - conda.anaconda.org
+    - files.pythonhosted.org  
+    - playwright.azureedge.net  
+    - playwright-akamai.azureedge.net  
+    - playwright-verizon.azureedge.net
+    - registry.npmjs.org
+    - pypi.org
+    - github.com
+    - raw.githubusercontent.com
+    - update.code.visualstudio.com
+    - vscode.download.prss.microsoft.com
+    - ms-vscode.gallery.vsassets.io
+    - marketplace.visualstudio.com
+    - www.robotmk.org
+    head-request:
+    - url: https://conda.anaconda.org/conda-forge/linux-64/repodata.json
+      codes: [200]
+    - url: https://www.robotmk.org/en/blog/secretvars/
+      codes: [200]

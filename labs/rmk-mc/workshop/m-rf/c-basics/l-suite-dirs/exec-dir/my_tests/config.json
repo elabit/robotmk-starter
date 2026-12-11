@@ -1,0 +1,24 @@
+{
+    "name": "Example",
+    "files": [
+        {
+            "fileName": "tests1/lang1.robot",
+            "hidden": false
+        },
+        {
+            "fileName": "tests1/lang2.robot",
+            "hidden": false
+        },
+        {
+            "fileName": "tests2/lang3.robot",
+            "hidden": false
+        }
+    ],
+    "robotArgs": {
+        "loglevel": "TRACE:INFO"
+    },
+    "robotVersion": "7.2",
+    "filesDropdownOpen": false,
+    "requirements": [
+    ]
+}

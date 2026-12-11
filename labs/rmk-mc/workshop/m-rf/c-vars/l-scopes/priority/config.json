@@ -1,0 +1,24 @@
+{
+    "name": "Example",
+    "files": [
+        {
+            "fileName": "scopes.robot",
+            "hidden": false
+        },
+        {
+            "fileName": "Apples.resource",
+            "hidden": false
+        },
+        {
+            "fileName": "Cherries.resource",
+            "hidden": false
+        }
+    ],
+    "robotArgs": {
+        "loglevel": "TRACE:INFO"
+    },
+    "robotVersion": "7.2",
+    "requirements": [
+      
+    ]
+}
