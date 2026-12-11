@@ -84,6 +84,7 @@ To try them out, just click on "*try out*" which opens the repository, where you
 |---|---|---|
 | [cmk12-2026](labs/cmk12-2026) | — | [try out](https://github.com/robotmk/lab-cmk12-2026) |
 | [rf-mcp](labs/rf-mcp) | — | [try out](https://github.com/robotmk/lab-rf-mcp) |
+| [rmk-mc](labs/rmk-mc) | — | [try out](https://github.com/robotmk/lab-rmk-mc) |
 | [rmk-quickstart](labs/rmk-quickstart) | — | [try out](https://github.com/robotmk/lab-rmk-quickstart) |
 | [robotmk-bridge](labs/robotmk-bridge) | — | [try out](https://github.com/robotmk/lab-robotmk-bridge) |
 | [slac2026](labs/slac2026) | — | [try out](https://github.com/robotmk/lab-slac2026) |
