@@ -72,6 +72,10 @@ Your files stay in the codespace.
    | Username | `cmkadmin` |
    | Password | `cmk` |
 
+   > **Note:** This lab hides the standard services of the monitored host, for example
+   > CPU, Memory and Filesystem. After a service discovery, Checkmk shows only the services
+   > that are important for this course.
+
 ### After a restart
 
 You type `cmk-start` one time only. After a restart of the codespace, Checkmk starts

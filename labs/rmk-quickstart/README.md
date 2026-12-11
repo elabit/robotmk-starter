@@ -27,6 +27,10 @@ that tab, open the **PORTS** tab in VS Code and click the globe icon next to
 
 Log in as `cmkadmin` with the password `cmk`.
 
+> **Note:** This lab hides the standard services of the monitored host, for example
+> CPU, Memory and Filesystem. After a service discovery, Checkmk shows only the services
+> that are important for this course.
+
 ## Before you start
 
 The test drives [Roboland](https://demo.robotmk.org), a little point-of-sale

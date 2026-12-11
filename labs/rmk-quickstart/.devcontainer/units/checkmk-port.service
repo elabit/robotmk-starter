@@ -17,6 +17,10 @@ ExecStartPre=/bin/sh -c 'until curl -s -o /dev/null --max-time 3 http://cmk:5000
 # failure here from keeping Checkmk unreachable: the gate is a nuisance, a
 # closed port is a dead lab.
 ExecStartPre=-/usr/local/bin/cmk-skip-trial-gate cmk
+# Hide the monitored host's standard services (filesystems, CPU, interfaces,
+# ...) so discovery shows what the course is about. Same "-" as above: a
+# missing tidy-up must never keep Checkmk unreachable.
+ExecStartPre=-/usr/local/bin/cmk-hide-standard-services cmk
 # Codespaces only forwards ports that something listens on INSIDE the container
 # VS Code attaches to. The "service:port" form of forwardPorts, which the dev
 # container spec defines for exactly this case, is silently dropped there.

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Installs the lab's final.mk into the Checkmk site. It hides the standard
+# services of the monitored host at discovery, so the learner sees the Robotmk
+# services and not forty lines of filesystems and interfaces. Rules and reasons
+# are in /usr/local/share/lab/final.mk (source: .devcontainer/checkmk/final.mk).
+#
+# Runs from checkmk-port.service, after the site answers and before the port is
+# opened. It overwrites final.mk every time: the file belongs to the lab, not to
+# the learner. It takes effect at the next service discovery; services that are
+# already discovered stay until the learner runs discovery again.
+#
+# Usage: cmk-hide-standard-services [SITE]   (default: $CMK_SITE_ID, else cmk)
+set -euo pipefail
+site="${1:-${CMK_SITE_ID:-cmk}}"
+src=/usr/local/share/lab/final.mk
+
+id=$(docker ps --filter "label=com.docker.compose.service=cmk" --format '{{.ID}}' | head -1)
+if [ -z "$id" ]; then
+  echo "No running container labelled as the 'cmk' compose service." >&2
+  exit 1
+fi
+
+docker exec -i -u "$site" "$id" \
+  sh -c "cat > /omd/sites/$site/etc/check_mk/final.mk" < "$src"
+
+echo "final.mk installed for site $site."

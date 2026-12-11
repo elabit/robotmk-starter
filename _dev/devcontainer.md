@@ -111,6 +111,10 @@ Checkmk antwortet, und überspringt mit `cmk-skip-trial-gate` die Trial-Abfrage.
 - **`cmk-skip-trial-gate`** nutzt ein internes Checkmk-Modul
   (`cmk.utils.nonfree.pro.licensing.trial_mode_selection`). Nach einem Update des
   Checkmk-Images prüfen; Fehler stehen in `journalctl -u checkmk-port`.
+- **`cmk-hide-standard-services`** schreibt `.devcontainer/checkmk/final.mk` (aus
+  `elabit/robotmk-bridge-plugin`) in die Site. Die Regel blendet Standard-Services des
+  überwachten Hosts (Filesystem, CPU, Interface, Systemd …) bei der Discovery aus. Sie steht
+  in `final.mk` statt in den Setup-Regeln, damit Teilnehmer keine fremde Regel sehen.
 
 **Checkmk bei Bedarf** (`RMKS_CMK_ON_DEMAND=true` in `template/.env`, Copier-Variable
 `cmk_on_demand`): Der Codespace startet nur den Host (`runServices: ["host"]`). Für Kurse,

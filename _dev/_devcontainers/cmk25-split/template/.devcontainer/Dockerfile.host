@@ -76,6 +76,8 @@ RUN rm -f /etc/nginx/sites-enabled/default \
 COPY cmk-shell /usr/local/bin/cmk-shell
 COPY cmk-skip-trial-gate /usr/local/bin/cmk-skip-trial-gate
 COPY cmk-start /usr/local/bin/cmk-start
+COPY cmk-hide-standard-services /usr/local/bin/cmk-hide-standard-services
+COPY checkmk/final.mk /usr/local/share/lab/final.mk
 COPY fluxbox/ /root/.fluxbox/
 COPY units/*.service /etc/systemd/system/
 RUN systemctl disable nginx 2>/dev/null || true; \
