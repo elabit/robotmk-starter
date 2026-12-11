@@ -18,9 +18,14 @@
       "extensions": ["ms-python.python", "d-biehl.robotcode"]
     }
   },
-  "forwardPorts": [6080, 5000],
+  // 5000 is deliberately NOT listed. checkmk-port.service opens it only once
+  // Checkmk answers (~70 s after start). A statically forwarded port that has no
+  // listener at codespace start stays stuck on 502 in Codespaces, even after
+  // nginx comes up. Left out, Codespaces auto-detects it the moment nginx
+  // listens, and portsAttributes below still applies.
+  "forwardPorts": [6080],
   "portsAttributes": {
     "6080": { "label": "Desktop (noVNC)", "onAutoForward": "openBrowser" },
-    "5000": { "label": "Checkmk", "onAutoForward": "notify" }
+    "5000": { "label": "Checkmk", "onAutoForward": "openBrowserOnce" }
   }
 }

@@ -13,6 +13,15 @@ outside.
 
 {% include 'how-to-run-lab.partial.md' %}
 
+## Reaching Checkmk
+
+The desktop opens right away; Checkmk needs another one to two minutes to start.
+When it is ready, it opens in a new browser tab by itself. If your browser blocks
+that tab, open the **PORTS** tab in VS Code and click the globe icon next to
+**Checkmk** (port 5000). Until Checkmk is ready, port 5000 is not listed there.
+
+Log in as `cmkadmin` with the password `cmk`.
+
 ## Links
 
 - [Robotmk Academy](https://academy.robotmk.org)

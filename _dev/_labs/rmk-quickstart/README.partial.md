@@ -16,6 +16,15 @@ computer, and everything from module 2 onwards depends on them being separate.
 teaches.** Everything that is — RCC, the Checkmk agent, the Robotmk scheduler —
 you install yourself, with the same commands you would use at work.
 
+## Reaching Checkmk
+
+The desktop opens right away; Checkmk needs another one to two minutes to start.
+When it is ready, it opens in a new browser tab by itself. If your browser blocks
+that tab, open the **PORTS** tab in VS Code and click the globe icon next to
+**Checkmk** (port 5000). Until Checkmk is ready, port 5000 is not listed there.
+
+Log in as `cmkadmin` with the password `cmk`.
+
 ## Before you start
 
 The test drives [Roboland](https://demo.robotmk.org), a little point-of-sale
