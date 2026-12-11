@@ -12,6 +12,11 @@ Type=simple
 # The site needs roughly 70 s on a two-core machine, measured; allow ten minutes.
 TimeoutStartSec=600
 ExecStartPre=/bin/sh -c 'until curl -s -o /dev/null --max-time 3 http://cmk:5000/cmk/; do sleep 2; done'
+# Answer the trial-mode selection before the port opens, so the first page the
+# learner sees is the login, not a licensing question. The leading "-" keeps a
+# failure here from keeping Checkmk unreachable: the gate is a nuisance, a
+# closed port is a dead lab.
+ExecStartPre=-/usr/local/bin/cmk-skip-trial-gate cmk
 # Codespaces only forwards ports that something listens on INSIDE the container
 # VS Code attaches to. The "service:port" form of forwardPorts, which the dev
 # container spec defines for exactly this case, is silently dropped there.

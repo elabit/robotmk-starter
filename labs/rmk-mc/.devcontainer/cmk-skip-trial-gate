@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Answers Checkmk's trial-mode selection once, as if cmkadmin had clicked it.
+#
+# Without this, the first login on a fresh Checkmk Pro site stops at the trial
+# selection page, and a learner who just wants to reach the setup is stuck in
+# front of a licensing question the course does not cover.
+#
+# Runs from checkmk-port.service, after the site answers and before the port is
+# opened, so the learner never sees the gate. Safe to run again: it only rewrites
+# the same selection.
+#
+# Usage: cmk-skip-trial-gate [SITE]   (default: $CMK_SITE_ID, else cmk)
+set -euo pipefail
+site="${1:-${CMK_SITE_ID:-cmk}}"
+
+id=$(docker ps --filter "label=com.docker.compose.service=cmk" --format '{{.ID}}' | head -1)
+if [ -z "$id" ]; then
+  echo "No running container labelled as the 'cmk' compose service." >&2
+  exit 1
+fi
+
+docker exec -u "$site" "$id" \
+  env OMD_ROOT="/omd/sites/$site" OMD_SITE="$site" "/omd/sites/$site/bin/python3" -c \
+  'from datetime import UTC, datetime; import cmk.utils.paths; from cmk.utils.nonfree.pro.licensing.trial_mode_selection import TrialSelectionState, save_selection; save_selection(cmk.utils.paths.var_dir, TrialSelectionState(selected_by="cmkadmin", selected_at=datetime.now(tz=UTC)))'
+
+echo "Trial selection saved for site $site."
