@@ -1,0 +1,33 @@
+{
+    "name": "Example",
+    "description": "readme.md",
+    "files": [
+        {
+            "fileName": "collections.robot",
+            "hidden": false
+        },
+        {
+            "fileName": "strings.robot",
+            "hidden": false
+        },
+        {
+            "fileName": "requests.robot",
+            "hidden": false
+        },
+        {
+            "fileName": "customlib.robot",
+            "hidden": false
+        },
+        {
+            "fileName": "CustomLibrary.py",
+            "hidden": false
+        }
+    ],
+    "robotArgs": {
+        "loglevel": "TRACE:INFO"
+    },
+    "robotVersion": "7.2",
+    "requirements": [
+        "robotframework-requests"
+    ]
+}
