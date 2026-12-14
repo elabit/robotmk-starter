@@ -8,13 +8,7 @@ set -euo pipefail
 if ! command -v docker >/dev/null 2>&1; then
   echo "docker client missing — is this the lab image?" >&2; exit 1
 fi
-id=$(docker ps --filter "label=com.docker.compose.service=cmk" --format '{{.ID}}' | head -1)
-if [ -z "$id" ]; then
-  echo "No running container labelled as the 'cmk' compose service." >&2
-  echo "Running containers:" >&2
-  docker ps --format '  {{.Names}}  ({{.Image}})' >&2
-  exit 1
-fi
+id=$(cmk-container-id)
 # Ask for a terminal only when there is one. `docker exec -it` fails with
 # "the input device is not a TTY" the moment this is used from a script — and it
 # will be, by the lab's own tests.

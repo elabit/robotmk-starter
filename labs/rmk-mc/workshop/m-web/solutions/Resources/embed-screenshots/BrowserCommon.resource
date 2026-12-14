@@ -5,12 +5,12 @@ Resource   lib-Browser.resource
 
 Browser Initialization
     [Arguments]  ${url}
-    New Browser  headless=False
+    New Browser  headless=%{ROBOTMK_HEADLESS_HOST=false}
     New Context    locale=en-US
     New Page    ${url}
 
 Browser Init
-    New Browser  headless=False
+    New Browser  headless=%{ROBOTMK_HEADLESS_HOST=false}
 
 Session Init
     [Arguments]  ${url}

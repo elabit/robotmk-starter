@@ -1,10 +1,25 @@
 {
   "name": "{{ example_name }}",
   "dockerComposeFile": "docker-compose.yml",
-  "service": "host",
-  "workspaceFolder": "/workspaces",
+  "service": "rmk",
+{%- if cmk_on_demand %}
+  // Checkmk on demand: only rmk starts with the codespace. The learner
+  // starts the cmk service later with `cmk-start` (RMKS_CMK_ON_DEMAND=true).
+  "runServices": ["rmk"],
+{%- endif %}
+  // The lab root, not /workspaces: RobotCode and VS Code read robot.toml and
+  // .vscode/settings.json from the root of the opened folder.
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "overrideCommand": false,
   "remoteUser": "root",
+{%- if rcc_prebuild %}
+  // RCC prebuild (RMKS_RCC_PREBUILD=true): build the holotree environment from
+  // the lab's conda.yaml at creation, then point PATH and VS Code at it.
+  // The scripts live in the image, so a learner cannot break them by editing
+  // workspace files.
+  "onCreateCommand": "lab-oncreate",
+  "postCreateCommand": "lab-postcreate ${containerWorkspaceFolder}",
+{%- endif %}
   "containerEnv": {
     "CMK_URL": "http://cmk:5000/cmk",
     "CMK_SITE_ID": "cmk"
@@ -15,12 +30,23 @@
   },
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "d-biehl.robotcode"]
+      // "-" keeps the Python Environments extension out. ms-python.python pulls
+      // it in, and it overrides python.defaultInterpreterPath, so VS Code and
+      // RobotCode would not use the RCC environment.
+      "extensions": ["ms-python.python", "d-biehl.robotcode", "-ms-python.vscode-python-envs"]
     }
   },
-  "forwardPorts": [6080, 5000],
+  // No port is listed here, on purpose. A statically forwarded port that has no
+  // listener at the moment Codespaces sets up the forward stays on 502 for good,
+  // even after the listener comes up. Measured for 5000 (nginx waits for
+  // Checkmk). 6080 showed the same 502 as soon as the codespace started without
+  // the Checkmk container: websockify needs a second after systemd starts, and
+  // the faster codespace set up the forward before that. Left out,
+  // Codespaces auto-detects each port the moment it listens, and the
+  // portsAttributes below still apply.
+  "forwardPorts": [],
   "portsAttributes": {
     "6080": { "label": "Desktop (noVNC)", "onAutoForward": "openBrowser" },
-    "5000": { "label": "Checkmk", "onAutoForward": "notify" }
+    "5000": { "label": "Checkmk", "onAutoForward": "silent" }
   }
 }

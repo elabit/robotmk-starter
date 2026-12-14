@@ -2,7 +2,7 @@
 # Import the Browser Library
 Library  Browser
 # Create a new Chromium instance with visible UI
-Suite Setup  New Browser  ${BROWSER}  headless=False
+Suite Setup  New Browser  ${BROWSER}  headless=%{ROBOTMK_HEADLESS_HOST=false}
 
 *** Variables ***
 ${BROWSER}  chromium

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# lab-postcreate: runs after lab-oncreate (postCreateCommand).
+# Puts the RCC environment on PATH and makes VS Code use its Python.
+# Argument: the VS Code workspace folder (${containerWorkspaceFolder}).
+
+set -euo pipefail
+
+BOLD='\033[1m'; GREEN='\033[0;32m'; CYAN='\033[0;36m'; YELLOW='\033[1;33m'; RESET='\033[0m'
+step()  { echo -e "\n${CYAN}${BOLD}▶ $*${RESET}"; }
+ok()    { echo -e "${GREEN}✓ $*${RESET}"; }
+info()  { echo -e "  ${YELLOW}$*${RESET}"; }
+
+workspace="${1:-/workspaces}"
+SPACE_ROOT="$(readlink -f "$HOME/.rcc-env")"
+
+step "Configuring PATH in ~/.bashrc ..."
+MARKER="# rcc-holotree-path"
+if grep -q "${MARKER}" "$HOME/.bashrc" 2>/dev/null; then
+  info "PATH entry already present — skipping."
+else
+  echo "${MARKER}" >> "$HOME/.bashrc"
+  echo "export PATH=${SPACE_ROOT}/bin:\$PATH" >> "$HOME/.bashrc"
+  ok "Added ${SPACE_ROOT}/bin to PATH"
+fi
+
+# No robotcode.run.openOutputAfterRun: in a codespace neither target works.
+# "simpleBrowser" frames the forwarded port, which redirects to the GitHub
+# login, and github.com refuses to be framed ("github.com refused to connect").
+# "externalHttp" opens nothing at all. The learner opens log.html by hand.
+step "Writing ${workspace}/.vscode/settings.json ..."
+mkdir -p "${workspace}/.vscode"
+cat > "${workspace}/.vscode/settings.json" <<JSON
+{
+  "python.defaultInterpreterPath": "${SPACE_ROOT}/bin/python",
+  "python.useEnvironmentsExtension": false,
+  "robotcode.python": "${SPACE_ROOT}/bin/python",
+  "window.autoDetectColorScheme": true
+}
+JSON
+ok "python.defaultInterpreterPath → ${SPACE_ROOT}/bin/python"
+
+echo -e "\n${GREEN}${BOLD}Setup complete.${RESET} Open a new terminal to activate the PATH."

@@ -15,7 +15,7 @@ Together with a series of Robot Framework test suites, it serves as a playground
 
 ### Run in a GitHub Codespace (recommended)
 
-Click the button below to open this lab in a fully configured VS Code environment in the browser — Checkmk, Robot Framework, Firefox, and a VNC desktop included, no local installation needed:
+Click the button below to open this lab in a fully configured VS Code environment in the browser (no local installation needed):
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/robotmk/lab-slac2026)
 

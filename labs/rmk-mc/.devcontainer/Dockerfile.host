@@ -17,10 +17,11 @@ FROM debian:12
 # installed the honest way. Measured — see ADR-0072.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       systemd systemd-sysv dbus ca-certificates curl wget sudo git \
-      procps less nginx-light \
+      procps less nginx-light vim \
       tigervnc-standalone-server tigervnc-common fluxbox \
       novnc websockify x11-utils x11-xserver-utils xterm firefox-esr \
       feh \
+      libatomic1 libnss3 libnss3-tools libnspr4 libgbm1 libasound2 \
  && rm -rf /var/lib/apt/lists/* \
  && rm -f /lib/systemd/system/multi-user.target.wants/* \
           /etc/systemd/system/*.wants/* \
@@ -33,8 +34,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # firefox-esr is here for the LEARNER, not for the test: they download RCC from
 # GitHub on the machine they work on. Playwright still brings its own browser,
 # fetched by RCC — the two do not overlap.
-# RCC and the Checkmk agent are deliberately NOT installed here. Installing them
-# is what the course teaches; a lab that pre-installs them teaches nothing.
+# libatomic1, libnss3, libnss3-tools, libnspr4, libgbm1 and libasound2 are for
+# the Browser Library: without them its Node process or Playwright's Chromium do
+# not start in this image (measured: a browser test failed until all were in).
+# RCC and the Checkmk agent are NOT in the image. Installing the agent is what the
+# course teaches. RCC: labs with RMKS_RCC_PREBUILD=true download it and build the
+# holotree environment at codespace creation (lab-oncreate); all other labs
+# leave it to the learner.
 
 # Debian's novnc ships vnc.html but no index.html, so websockify serves a bare
 # directory listing on port 6080. Send the learner straight into the viewer.
@@ -57,16 +63,49 @@ RUN set -eux; \
     install -m 0755 /tmp/docker/docker /usr/local/bin/docker; \
     rm -rf /tmp/docker.tgz /tmp/docker
 
+# The compose plugin and a copy of the lab's compose file, for cmk-start: labs
+# with Checkmk on demand bring up the cmk service from in here, into the same
+# compose project. The copy lives in the image, not in the workspace, so a
+# learner cannot break cmk-start by editing or deleting workspace files.
+ARG DOCKER_COMPOSE_VERSION=v2.32.4
+RUN set -eux; \
+    mkdir -p /usr/local/lib/docker/cli-plugins; \
+    curl -fsSL "https://github.com/docker/compose/releases/download/${DOCKER_COMPOSE_VERSION}/docker-compose-linux-$(uname -m)" \
+      -o /usr/local/lib/docker/cli-plugins/docker-compose; \
+    chmod 0755 /usr/local/lib/docker/cli-plugins/docker-compose
+COPY docker-compose.yml Dockerfile.cmk /usr/local/share/lab/
+
+# vim as the editor for `systemctl edit`. ENV covers the VS Code terminal.
+# The desktop terminal starts from systemd without the container environment:
+# its shell reads /etc/bash.bashrc, a login shell /etc/profile.d.
+ENV EDITOR=vim SYSTEMD_EDITOR=vim
+RUN printf 'export EDITOR=vim\nexport SYSTEMD_EDITOR=vim\n' \
+    | tee -a /etc/bash.bashrc > /etc/profile.d/editor.sh
+
 COPY nginx/checkmk.conf /etc/nginx/sites-available/checkmk
 RUN rm -f /etc/nginx/sites-enabled/default \
  && ln -sf /etc/nginx/sites-available/checkmk /etc/nginx/sites-enabled/checkmk
 
+COPY cmk-container-id /usr/local/bin/cmk-container-id
 COPY cmk-shell /usr/local/bin/cmk-shell
+COPY cmk-skip-trial-gate /usr/local/bin/cmk-skip-trial-gate
+COPY cmk-start /usr/local/bin/cmk-start
+COPY cmk-add-host /usr/local/bin/cmk-add-host
+COPY cmk-hide-standard-services /usr/local/bin/cmk-hide-standard-services
+COPY checkmk-port-run /usr/local/bin/checkmk-port-run
+COPY lab-root lab-oncreate lab-postcreate /usr/local/bin/
+COPY checkmk/final.mk /usr/local/share/lab/final.mk
 COPY fluxbox/ /root/.fluxbox/
+# Firefox policy: a new profile opens a second tab with the Mozilla privacy
+# notice ("Know your rights") on every new container. browser.rights.3.shown,
+# DisableTelemetry and the empty first-run page turn it off. The policy also
+# turns off the crash restore (Firefox is killed when the desktop stops) and
+# always starts on the home page.
+COPY firefox/policies.json /etc/firefox/policies/policies.json
 COPY units/*.service /etc/systemd/system/
 RUN systemctl disable nginx 2>/dev/null || true; \
     systemctl mask nginx; \
-    systemctl enable vncserver fluxbox novnc desktop-session checkmk-port
+    systemctl enable vncserver fluxbox novnc desktop-session checkmk-port checkmk-resume
 
 STOPSIGNAL SIGRTMIN+3
 ENTRYPOINT ["/sbin/init"]
