@@ -28,6 +28,16 @@ On days 1 to 3, you only work with the `host` container. The lab does not start 
 > **CAUTION:** Do not delete your codespace. If you delete it, you lose all your work.
 > To change the machine, use only the procedure that follows.
 
+The codespace container runs with a predefined Python/Nodes environment with all packages and libraries you need for the course.  
+
+To open the desktop: 
+
+1. in VS Code, click on the **PORTS** tab.
+2. Find the line **Desktop (noVNC)** (port 6080).
+3. Click the globe icon in this line. A new browser tab opens with the desktop.
+
+
+
 ## Lab day 4 - start Checkmk
 
 1. Open a terminal. You can use the VS Code terminal or the terminal on the desktop.
