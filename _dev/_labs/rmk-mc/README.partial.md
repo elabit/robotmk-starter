@@ -64,15 +64,14 @@ To open the desktop:
    > ask again.
 
 4. Wait. The first start downloads Checkmk. This can take up to 5 minutes.
-5. Make sure that Checkmk opens in a new browser tab.
-6. If no browser tab opens, do these steps:
+5. Open Checkmk:
    1. In VS Code, click the **PORTS** tab.
    2. Find the line **Checkmk** (port 5000).
    3. Click the globe icon in this line.
 
    > **Note:** Port 5000 shows in the **PORTS** tab only when Checkmk is ready.
 
-7. Log in to Checkmk:
+6. Log in to Checkmk:
 
    | Field | Value |
    |---|---|

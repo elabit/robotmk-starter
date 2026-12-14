@@ -164,8 +164,7 @@ mkdir -p "$(dirname "$MARKER")"
 touch "$MARKER"
 
 echo
-echo "When Checkmk is ready, it opens in a new browser tab."
-echo "If no tab opens, use the PORTS tab in VS Code (port 5000)."
+echo "When Checkmk is ready, open it: PORTS tab in VS Code, line Checkmk (port 5000), globe icon."
 echo "User name: cmkadmin    Password: cmk"
 
 if [ "${add_host:-n}" = y ]; then

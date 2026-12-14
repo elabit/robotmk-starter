@@ -23,11 +23,10 @@ else
   ok "Added ${SPACE_ROOT}/bin to PATH"
 fi
 
-# robotcode.run.openOutputTarget=externalHttp: the default "simpleBrowser" shows
-# log.html in a frame inside VS Code. In a codespace that frame loads the
-# forwarded port, which first redirects to the GitHub login, and github.com
-# refuses to be framed ("github.com refused to connect"). A normal browser tab
-# can do the login.
+# No robotcode.run.openOutputAfterRun: in a codespace neither target works.
+# "simpleBrowser" frames the forwarded port, which redirects to the GitHub
+# login, and github.com refuses to be framed ("github.com refused to connect").
+# "externalHttp" opens nothing at all. The learner opens log.html by hand.
 step "Writing ${workspace}/.vscode/settings.json ..."
 mkdir -p "${workspace}/.vscode"
 cat > "${workspace}/.vscode/settings.json" <<JSON
@@ -35,8 +34,6 @@ cat > "${workspace}/.vscode/settings.json" <<JSON
   "python.defaultInterpreterPath": "${SPACE_ROOT}/bin/python",
   "python.useEnvironmentsExtension": false,
   "robotcode.python": "${SPACE_ROOT}/bin/python",
-  "robotcode.run.openOutputAfterRun": "log",
-  "robotcode.run.openOutputTarget": "externalHttp",
   "window.autoDetectColorScheme": true
 }
 JSON

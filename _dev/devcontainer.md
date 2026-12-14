@@ -108,7 +108,7 @@ Checkmk antwortet, und überspringt mit `cmk-skip-trial-gate` die Trial-Abfrage.
 - **`forwardPorts` ist absichtlich leer.** Ein fest eingetragener Port ohne Listener in dem
   Moment, in dem Codespaces die Weiterleitung anlegt, bleibt dauerhaft auf 502 (gemessen für
   5000, beobachtet für 6080 ohne Checkmk-Container). Codespaces erkennt beide Ports selbst,
-  sobald sie lauschen; `portsAttributes` (Label, `openBrowser`/`openBrowserOnce`) greifen dann.
+  sobald sie lauschen; `portsAttributes` (Label, `openBrowser` für 6080, `silent` für 5000: der Teilnehmer öffnet Checkmk selbst) greifen dann.
 - **`checkmk-port-run`** wartet in `ExecStart`, nicht in `ExecStartPre`: sonst bliebe der
   Systemstart bis zum Start von Checkmk auf „starting“ hängen.
 - **`cmk-skip-trial-gate`** nutzt ein internes Checkmk-Modul
