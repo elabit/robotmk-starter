@@ -2,7 +2,9 @@
   "name": "rmk-quickstart",
   "dockerComposeFile": "docker-compose.yml",
   "service": "host",
-  "workspaceFolder": "/workspaces",
+  // The lab root, not /workspaces: RobotCode and VS Code read robot.toml and
+  // .vscode/settings.json from the root of the opened folder.
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "overrideCommand": false,
   "remoteUser": "root",
   "containerEnv": {
@@ -15,7 +17,10 @@
   },
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "d-biehl.robotcode"]
+      // "-" keeps the Python Environments extension out. ms-python.python pulls
+      // it in, and it overrides python.defaultInterpreterPath, so VS Code and
+      // RobotCode would not use the RCC environment.
+      "extensions": ["ms-python.python", "d-biehl.robotcode", "-ms-python.vscode-python-envs"]
     }
   },
   // No port is listed here, on purpose. A statically forwarded port that has no

@@ -15,8 +15,7 @@ info()  { echo -e "  ${YELLOW}$*${RESET}"; }
 RCC_URL="https://github.com/elabit/robotmk/releases/download/v4.0.0/rcc_linux64"
 RCC_BIN="/usr/local/bin/rcc"
 
-# The lab root holds robot.yaml. Locally it is /workspaces itself; in a
-# Codespace /workspaces is the parent and the repo sits one level below.
+# The lab root holds robot.yaml: /workspaces/<lab>.
 lab_root=$(lab-root)
 cd "$lab_root"
 

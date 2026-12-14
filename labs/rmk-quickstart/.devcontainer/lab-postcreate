@@ -28,7 +28,8 @@ mkdir -p "${workspace}/.vscode"
 cat > "${workspace}/.vscode/settings.json" <<JSON
 {
   "python.defaultInterpreterPath": "${SPACE_ROOT}/bin/python",
-  "python-envs.defaultEnvManager": "ms-python.python:system",
+  "python.useEnvironmentsExtension": false,
+  "robotcode.python": "${SPACE_ROOT}/bin/python",
   "robotcode.run.openOutputAfterRun": "log",
   "window.autoDetectColorScheme": true
 }

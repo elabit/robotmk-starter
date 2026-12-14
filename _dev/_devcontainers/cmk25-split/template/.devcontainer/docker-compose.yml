@@ -25,14 +25,18 @@ services:
     tmpfs:
       - /run
       - /run/lock
-    # At runtime this file lives in <lab>/.devcontainer/, so `..` is the lab
-    # root. In a Codespace this bind is replaced by the one from Codespaces'
-    # own overlay — compose merges volumes by target, and the later file wins.
+    # At runtime this file lives in <lab>/.devcontainer/, so `../..` is the
+    # folder that CONTAINS the lab, and the lab is /workspaces/<lab-folder>.
+    # That is the same layout as in a Codespace, where this bind is replaced by
+    # Codespaces' own overlay (compose merges volumes by target, the later file
+    # wins) and the repo is /workspaces/<repo>. devcontainer.json opens
+    # /workspaces/${localWorkspaceFolderBasename}, so VS Code gets the lab root
+    # with robot.toml and .vscode/ in both cases.
     volumes:
       # The host's Docker socket, so `cmk-shell` can reach the Checkmk container.
       # This hands the container control over the machine's Docker — acceptable
       # for a throwaway lab, and stated here so nobody adopts it by accident.
       - /var/run/docker.sock:/var/run/docker.sock
-      - ..:/workspaces:cached
+      - ../..:/workspaces:cached
     command: []
     shm_size: 1gb
