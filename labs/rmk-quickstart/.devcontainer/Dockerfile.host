@@ -17,7 +17,7 @@ FROM debian:12
 # installed the honest way. Measured — see ADR-0072.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       systemd systemd-sysv dbus ca-certificates curl wget sudo git \
-      procps less nginx-light \
+      procps less nginx-light vim \
       tigervnc-standalone-server tigervnc-common fluxbox \
       novnc websockify x11-utils x11-xserver-utils xterm firefox-esr \
       feh \
@@ -73,7 +73,14 @@ RUN set -eux; \
     curl -fsSL "https://github.com/docker/compose/releases/download/${DOCKER_COMPOSE_VERSION}/docker-compose-linux-$(uname -m)" \
       -o /usr/local/lib/docker/cli-plugins/docker-compose; \
     chmod 0755 /usr/local/lib/docker/cli-plugins/docker-compose
-COPY docker-compose.yml /usr/local/share/lab/docker-compose.yml
+COPY docker-compose.yml Dockerfile.cmk /usr/local/share/lab/
+
+# vim as the editor for `systemctl edit`. ENV covers the VS Code terminal.
+# The desktop terminal starts from systemd without the container environment:
+# its shell reads /etc/bash.bashrc, a login shell /etc/profile.d.
+ENV EDITOR=vim SYSTEMD_EDITOR=vim
+RUN printf 'export EDITOR=vim\nexport SYSTEMD_EDITOR=vim\n' \
+    | tee -a /etc/bash.bashrc > /etc/profile.d/editor.sh
 
 COPY nginx/checkmk.conf /etc/nginx/sites-available/checkmk
 RUN rm -f /etc/nginx/sites-enabled/default \

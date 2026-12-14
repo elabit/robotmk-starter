@@ -1,0 +1,13 @@
+# The Checkmk image of the lab plus vim. cmk-start passes the selected version
+# as CMK_IMAGE (see docker-compose.yml).
+ARG CMK_IMAGE=checkmk/check-mk-pro:2.5.0-latest
+FROM ${CMK_IMAGE}
+
+# vim as the editor for `systemctl edit` and everything else. ENV covers
+# `docker exec`. `su - cmk` clears the environment: its login shell reads
+# /etc/profile.d, an interactive shell /etc/bash.bashrc.
+RUN apt-get update && apt-get install -y --no-install-recommends vim \
+ && rm -rf /var/lib/apt/lists/* \
+ && printf 'export EDITOR=vim\nexport SYSTEMD_EDITOR=vim\n' \
+    | tee -a /etc/bash.bashrc > /etc/profile.d/editor.sh
+ENV EDITOR=vim SYSTEMD_EDITOR=vim
