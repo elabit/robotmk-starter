@@ -12,18 +12,16 @@ The lab has two containers:
 
 | Container | Function |
 |---|---|
-| `host` | The machine that you work on. Checkmk monitors this machine. |
-| `cmk` | The Checkmk site. It does not start with the lab. You start it on day 4. |
+| `host` | The machine that you work on. This host is monitored by Checkmk. |
+| `cmk` | The Checkmk site. |
 
-The two containers are separate machines. A real monitoring server and a real monitored
-machine are also separate.
 
 
 ## How to Open the Lab
 
 ### Run in a GitHub Codespace (recommended)
 
-Click the button below to open this lab in a fully configured VS Code environment in the browser — Checkmk, Robot Framework, Firefox, and a VNC desktop included, no local installation needed:
+Click the button below to open this lab in a fully configured VS Code environment in the browser (no local installation needed):
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/robotmk/lab-rmk-mc)
 
@@ -37,36 +35,19 @@ Clone this repository and open it in VS Code with the [Dev Containers extension]
 VS Code will detect `.devcontainer/devcontainer.json` and prompt you to reopen in container.
 
 
-## Days 1 to 3: work without Checkmk
+## Lab day 1-3
 
-On days 1 to 3, you do not use Checkmk. The lab does not start Checkmk.
-For this reason, the lab needs less memory. A 2-core machine is sufficient.
+On days 1 to 3, you only work with the `host` container. The lab does not start Checkmk automatically.  
 
-> **Note:** Use a 2-core machine on days 1 to 3.
-> With a 2-core machine, your free Codespaces hours last two times longer than with a 4-core machine.
-
-## Start Checkmk (day 4)
-
-Do these two procedures at the start of day 4.
+1. Click the button "Open in Github Codespaces" above. A new tab should open.
+2. Click on **Change options**.
+3. Select Machine type **4-core**.
+4. Click **Create codespace**.
 
 > **CAUTION:** Do not delete your codespace. If you delete it, you lose all your work.
 > To change the machine, use only the procedure that follows.
 
-### Procedure 1: Change the machine type to 4 cores
-
-Checkmk needs more memory. For this reason, you must change the machine type first.
-Your files stay in the codespace.
-
-1. Go to <https://github.com/codespaces>.
-2. Find the codespace of this lab.
-3. Click the three dots (**…**) on the right side of the codespace.
-4. Click **Change machine type**.
-5. Select **4-core**.
-6. Click **Update codespace**.
-7. If GitHub asks you to restart the codespace now, accept the restart.
-8. Open the codespace again. Wait until the desktop shows.
-
-### Procedure 2: Start Checkmk
+## Lab day 4 - start Checkmk
 
 1. Open a terminal. You can use the VS Code terminal or the terminal on the desktop.
 2. Type this command, then push the Enter key:
@@ -112,10 +93,7 @@ After a restart, Checkmk needs approximately 2 minutes until it is ready.
 
 ## Libraries and Versions used in this example
 
-| Library | Version |
-|---|---|
-| Python | `3.12` |
-| Robot Framework | `7.5` |
+See `conda.yaml` in the lab root. It lists all packages and versions of the RCC environment.
 
 
 ## About

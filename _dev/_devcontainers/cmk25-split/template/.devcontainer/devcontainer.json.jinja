@@ -10,6 +10,14 @@
   "workspaceFolder": "/workspaces",
   "overrideCommand": false,
   "remoteUser": "root",
+{%- if rcc_prebuild %}
+  // RCC prebuild (RMKS_RCC_PREBUILD=true): build the holotree environment from
+  // the lab's conda.yaml at creation, then point PATH and VS Code at it.
+  // The scripts live in the image because the lab root differs: /workspaces
+  // locally, /workspaces/<repo> in a Codespace.
+  "onCreateCommand": "lab-oncreate",
+  "postCreateCommand": "lab-postcreate ${containerWorkspaceFolder}",
+{%- endif %}
   "containerEnv": {
     "CMK_URL": "http://cmk:5000/cmk",
     "CMK_SITE_ID": "cmk"

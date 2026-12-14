@@ -1,0 +1,12 @@
+#!/bin/sh
+# lab-root: prints the lab's root directory (the one with robot.yaml).
+# Locally the lab is mounted at /workspaces; in a Codespace /workspaces is the
+# parent and the repo is one level below.
+for d in /workspaces /workspaces/*; do
+  if [ -f "$d/robot.yaml" ] && [ -d "$d/.devcontainer" ]; then
+    echo "$d"
+    exit 0
+  fi
+done
+echo "Error: no lab with robot.yaml found under /workspaces" >&2
+exit 1

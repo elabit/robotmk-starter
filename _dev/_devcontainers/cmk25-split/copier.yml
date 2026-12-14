@@ -27,3 +27,11 @@ example_name:
 cmk_on_demand:
   type: bool
   default: false
+
+# true: at codespace creation, download RCC and build the holotree environment
+# from the lab's conda.yaml (lab-oncreate), then put it on PATH and set it as
+# VS Code's Python (lab-postcreate). Set per lab with RMKS_RCC_PREBUILD=true in
+# template/.env. Leave it false for labs that teach the RCC installation.
+rcc_prebuild:
+  type: bool
+  default: false

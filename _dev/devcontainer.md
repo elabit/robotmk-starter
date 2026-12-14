@@ -133,6 +133,20 @@ die tagelang ohne Checkmk arbeiten: kleinere Maschine, Image-Download erst am Ta
 - Teilnehmer-Doku (ASD-STE100): Abschnitt „Start Checkmk (day 4)“ in
   `_dev/_labs/rmk-mc/README.partial.md`.
 
+**RCC-Umgebung beim Erstellen** (`RMKS_RCC_PREBUILD=true` in `template/.env`, Copier-Variable
+`rcc_prebuild`): wie beim `desktop`-Typ. `onCreateCommand` ruft `lab-oncreate` auf: RCC nach
+`/usr/local/bin/rcc` laden, Holotree aus der `conda.yaml` des Labs bauen, Symlink
+`~/.rcc-env`. `postCreateCommand` ruft `lab-postcreate` auf: PATH in `~/.bashrc`,
+`python.defaultInterpreterPath` in `<workspaceFolder>/.vscode/settings.json`.
+
+- Die Skripte liegen im Image, nicht im Workspace: Das Lab-Root ist lokal `/workspaces`, im
+  Codespace `/workspaces/<repo>`. `lab-root` sucht das Verzeichnis mit `robot.yaml`.
+- Ohne die Flag bleibt RCC draußen (rmk-quickstart lehrt die Installation).
+- Die Systembibliotheken für die Browser Library (libatomic1, libnss3, libnss3-tools,
+  libnspr4, libgbm1, libasound2) sind immer im Image.
+- rmk-mc nutzt die eigene Umgebung `_dev/_environments/rmk-mc` (handgeschriebene
+  `conda.yaml`, nicht aus `versions.env`).
+
 ### Codespaces-Badge in Sub-Repos
 
 Sub-Repos, die ein `.devcontainer/` haben, erhalten beim Sync automatisch einen

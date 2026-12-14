@@ -1,0 +1,15 @@
+channels:
+- conda-forge
+dependencies:
+  - python=3.12
+  - pip=23.2.1
+  - pip:
+      - robotframework>=7.5  
+      - robotframework-browser[bb]>=21.0
+      - robotframework-crypto==0.3
+      - robotframework-requests==0.9.7
+      - robotframework-doctestlibrary==0.33.0
+
+# Install Browser Library binaries after environment creation.
+rccPostInstall:
+  - rfbrowser install chromium

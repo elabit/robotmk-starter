@@ -128,11 +128,16 @@ inject_devcontainer() {
   local cmk_on_demand
   cmk_on_demand=$(grep '^RMKS_CMK_ON_DEMAND=' "${env_file}" | cut -d= -f2 | tr -d '[:space:]' || true)
   [[ "${cmk_on_demand}" == "true" ]] || cmk_on_demand=false
+  # Optional for cmk25-split: build the RCC environment at codespace creation.
+  local rcc_prebuild
+  rcc_prebuild=$(grep '^RMKS_RCC_PREBUILD=' "${env_file}" | cut -d= -f2 | tr -d '[:space:]' || true)
+  [[ "${rcc_prebuild}" == "true" ]] || rcc_prebuild=false
 
   echo "  ↳ Injecting devcontainer '${dc_type}' ..."
   "${COPIER}" copy --overwrite --defaults \
     --data "example_name=${name}" \
     --data "cmk_on_demand=${cmk_on_demand}" \
+    --data "rcc_prebuild=${rcc_prebuild}" \
     "${dc_src}" "${src}/template"
   rm -f "${src}/template/.copier-devcontainer-answers.yml"
 }
