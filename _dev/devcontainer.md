@@ -135,6 +135,21 @@ die tagelang ohne Checkmk arbeiten: kleinere Maschine, Image-Download erst am Ta
   Enterprise-Images sind nicht öffentlich). Die Wahl geht als `CMK_IMAGE` an Compose
   (`image: ${CMK_IMAGE:-checkmk/check-mk-pro:2.5.0-latest}`). Ohne Terminal oder ohne
   Docker Hub: Default ohne Frage. `cmk-skip-trial-gate` tut vor 2.5 nichts (kein Gate).
+- **Host ins Monitoring:** `cmk-start` fragt zuletzt (Default `n`), ob der Host-Container
+  automatisch aufgenommen wird; dann läuft `cmk-add-host` (auch einzeln aufrufbar,
+  idempotent). REST-API: Agent-Download (`agent/actions/download/invoke?os_type=linux_deb`),
+  `dpkg -i`, Host anlegen (Ordner `/`, ohne IP), `cmk-agent-ctl register --server cmk:8000`
+  (Port explizit, weil Apache auf 5000 statt 443 lauscht), Activate Changes, Discovery
+  `fix_all` (wiederholt, bis `checkmk_agent` im Ergebnis steht), Activate Changes
+  (`If-Match: *`). Getestet auf frischen Sites mit 2.3.0p52/2.4.0p43 (Cloud) und 2.5.0p24
+  (Pro), je ca. 1 min. Unterschiede: **2.5 braucht die Aktivierung vor der Discovery**
+  (die Discovery läuft im automation-helper, der den Host erst nach einer Aktivierung
+  kennt; sonst leeres Ergebnis). 2.4 hält ein leeres Ergebnis direkt nach der
+  Registrierung eine Weile fest (daher die Wiederholung). Die Discovery für einen Host läuft
+  in allen drei synchron (HTTP 200, kein Job; nur 302 heißt warten). 2.5 gibt bei
+  `register` das Zertifikat aus. In der GUI
+  aktiviert man in 2.3/2.4 über das gelbe Feld oben rechts, in 2.5 über **Changes** im
+  Hauptmenü links (Teilnehmer-Doku: „Add the host to the monitoring“).
 - `cmk-start` setzt `/var/lib/lab/checkmk-wanted`; `checkmk-resume.service` startet Checkmk
   damit nach jedem Neustart des Codespace wieder. Ein **Rebuild** löscht die Markierung,
   dann ist `cmk-start` erneut nötig.

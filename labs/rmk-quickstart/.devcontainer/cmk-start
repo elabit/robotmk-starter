@@ -29,6 +29,10 @@
 # public on Docker Hub. Minor versions before 2.3 are not offered: Robotmk
 # needs 2.3 or later.
 #
+# Then it asks whether to add this container ("host") to the monitoring
+# automatically (default: no, because the course teaches it). With "yes" it runs
+# cmk-add-host, which waits for the site and does it through the REST API.
+#
 # It also leaves a marker. checkmk-resume.service reads it on every boot, so
 # after the codespace restarts, Checkmk starts again without a second command.
 set -euo pipefail
@@ -133,6 +137,7 @@ elif [ -n "$stopped" ]; then
   docker start $stopped >/dev/null
 else
   image=""
+  add_host=n
   if [ -t 0 ] && [ -t 1 ]; then
     echo "Checkmk starts for the first time. Select the version."
     echo "To use the default (latest stable release), push the Enter key."
@@ -141,6 +146,8 @@ else
     if [ -z "$image" ]; then
       echo "The version list is not available. The lab uses the default version."
     fi
+    echo
+    add_host=$(ask "Add the host container to the monitoring automatically? (y/n)" n y n)
     echo
   fi
   if [ -n "$image" ]; then
@@ -160,3 +167,9 @@ echo
 echo "When Checkmk is ready, it opens in a new browser tab."
 echo "If no tab opens, use the PORTS tab in VS Code (port 5000)."
 echo "User name: cmkadmin    Password: cmk"
+
+if [ "${add_host:-n}" = y ]; then
+  echo
+  echo "The lab adds the host container to the monitoring. Wait until Checkmk is ready."
+  cmk-add-host
+fi

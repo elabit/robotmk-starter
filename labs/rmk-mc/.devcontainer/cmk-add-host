@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# Adds this container ("host") to the monitoring of the lab's Checkmk site, the
+# way a learner does it by hand, but through the REST API:
+#
+#   1. Wait until the site answers.
+#   2. Download the agent package from the site and install it (dpkg).
+#   3. Create the host in Checkmk (folder "/", no IP address: the compose
+#      network resolves the name).
+#   4. Register the agent controller (TLS), with the site's agent receiver on
+#      port 8000 given explicitly: the site's Apache listens on 5000, not 443,
+#      so the controller cannot find the receiver port by itself.
+#   5. Activate the changes. Checkmk 2.5 needs this BEFORE the discovery: its
+#      discovery runs in the automation-helper, which knows a host only after
+#      an activation. Without it, 2.5 returns an empty result (measured).
+#   6. Run the service discovery ("fix_all"), until the result contains the
+#      agent's own service.
+#   7. Activate the changes again.
+#
+# Every step is safe to repeat: a step whose result exists already is skipped.
+#
+# Checkmk 2.3, 2.4 and 2.5 (tested: 2.3.0p52 and 2.4.0p43 Cloud, 2.5.0p24 Pro).
+# The REST endpoints used here are the same in all three. Differences that
+# matter:
+#   - Edition: 2.3/2.4 come from check-mk-cloud, 2.5 from check-mk-pro (see
+#     cmk-start). Both serve the vanilla agent package through the API.
+#   - 2.5 ships an extra arm64 package. The API call takes the right one.
+#   - 2.5 needs the activation before the discovery (step 5). 2.3/2.4 do not,
+#     but it does no harm there.
+#   - 2.5 prints the server certificate on `register`.
+#   - The discovery of a single host returns 200 with the result in 2.3-2.5
+#     (no background job); only a 302 would mean "wait".
+#
+# Usage: cmk-add-host [HOSTNAME]   (default: host, the compose service name)
+set -euo pipefail
+
+name="${1:-host}"
+site="${CMK_SITE_ID:-cmk}"
+user=cmkadmin
+password=cmk
+base="http://cmk:5000/${site}/check_mk"
+api="${base}/api/1.0"
+
+step() { printf '\n▶ %s\n' "$*"; }
+ok()   { printf '  ✓ %s\n' "$*"; }
+
+# call METHOD PATH [JSON] [extra curl args...]: prints the body, then the HTTP
+# status on its own last line.
+call() {
+  local method=$1 path=$2 data=${3:-}; shift 3 || shift $#
+  curl -sS -u "${user}:${password}" -X "$method" \
+    -H 'Accept: application/json' -H 'Content-Type: application/json' \
+    ${data:+--data "$data"} "$@" -w '\n%{http_code}' "${api}${path}"
+}
+status() { tail -n1; }
+
+# wait_for PATH: polls a wait-for-completion endpoint until it returns 204.
+wait_for() {
+  local i code
+  for i in $(seq 1 120); do
+    code=$(call GET "$1" "" | status)
+    [ "$code" = 204 ] && return 0
+    sleep 2
+  done
+  echo "Error: timeout while waiting for $1" >&2
+  return 1
+}
+
+# activate: activates all pending changes and waits for the end.
+activate() {
+  local out id
+  out=$(call POST /domain-types/activation_run/actions/activate-changes/invoke \
+    "{\"redirect\": false, \"sites\": [\"${site}\"], \"force_foreign_changes\": true}" \
+    -H 'If-Match: *')
+  case "$(status <<<"$out")" in
+    200)
+      id=$(grep -o '"id": *"[^"]*"' <<<"$out" | head -1 | cut -d'"' -f4)
+      wait_for "/objects/activation_run/${id}/actions/wait-for-completion/invoke"
+      ok "Activated." ;;
+    422) ok "No changes to activate." ;;
+    *) echo "Error: $out" >&2; return 1 ;;
+  esac
+}
+
+step "Waiting for Checkmk ..."
+until curl -s -o /dev/null --max-time 3 "${base}/login.py"; do sleep 3; done
+version=$(call GET /version "" | grep -o '"checkmk": *"[^"]*"' | cut -d'"' -f4)
+ok "Checkmk ${version}"
+
+step "Installing the Checkmk agent ..."
+if dpkg -s check-mk-agent >/dev/null 2>&1; then
+  ok "Already installed: $(dpkg-query -W -f '${Version}' check-mk-agent)"
+else
+  deb=$(mktemp --suffix=.deb)
+  curl -fsS -u "${user}:${password}" -o "$deb" \
+    "${api}/domain-types/agent/actions/download/invoke?os_type=linux_deb"
+  dpkg -i "$deb" >/dev/null
+  rm -f "$deb"
+  ok "Installed: $(dpkg-query -W -f '${Version}' check-mk-agent)"
+fi
+
+step "Creating host \"${name}\" in Checkmk ..."
+if [ "$(call GET "/objects/host_config/${name}" "" | status)" = 200 ]; then
+  ok "Exists already."
+else
+  out=$(call POST /domain-types/host_config/collections/all \
+    "{\"folder\": \"/\", \"host_name\": \"${name}\", \"attributes\": {}}")
+  [ "$(status <<<"$out")" = 200 ] || { echo "Error: $out" >&2; exit 1; }
+  ok "Created."
+fi
+
+step "Registering the agent (TLS) ..."
+if cmk-agent-ctl status 2>/dev/null | grep -q "^Connection: cmk/${site}$"; then
+  ok "Registered already."
+else
+  # 2.5 prints the server certificate; show the output only when it fails.
+  if ! out=$(cmk-agent-ctl register --hostname "$name" --server cmk:8000 --site "$site" \
+      --user "$user" --password "$password" --trust-cert 2>&1); then
+    echo "$out" >&2; exit 1
+  fi
+  ok "Registered."
+fi
+
+step "Activating the changes (the discovery needs this in 2.5) ..."
+activate
+
+step "Running the service discovery ..."
+# A discovery right after the registration can find nothing: the agent
+# controller needs a moment before it answers over TLS, and 2.4 then keeps the
+# empty result for a while. So repeat until the result contains the agent's own
+# service (plugin checkmk_agent).
+found=""
+for i in $(seq 1 24); do
+  out=$(call POST /domain-types/service_discovery_run/actions/start/invoke \
+    "{\"host_name\": \"${name}\", \"mode\": \"fix_all\"}")
+  # 200: the discovery ran synchronously and is finished (what 2.3 to 2.5 do
+  # for a single host). 302: it runs as a background job; wait for it, then
+  # read the result.
+  case "$(status <<<"$out")" in
+    200) ;;
+    302)
+      wait_for "/objects/service_discovery_run/${name}/actions/wait-for-completion/invoke"
+      out=$(call GET "/objects/service_discovery/${name}" "") ;;
+    *) echo "Error: $out" >&2; exit 1 ;;
+  esac
+  if grep -q '"checkmk_agent"' <<<"$out"; then found=1; break; fi
+  sleep 5
+done
+[ -n "$found" ] || { echo "Error: the discovery found no agent data. Check: cmk-agent-ctl status" >&2; exit 1; }
+ok "Done."
+
+step "Activating the changes ..."
+activate
+
+echo
+echo "The host \"${name}\" is in the monitoring now."

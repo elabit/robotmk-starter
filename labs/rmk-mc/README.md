@@ -66,15 +66,18 @@ To open the desktop:
    cmk-start
    ```
 
-3. Select the Checkmk version. `cmk-start` asks two questions:
+3. Answer the questions of `cmk-start`:
 
    | Question | Default value |
    |---|---|
    | Step 1 of 2: Type the Checkmk version (for example `2.4` or `2.5`) | Latest stable version |
    | Step 2 of 2: Type the release (for example `2.5.0p24`) | Latest release of this version |
+   | Add the host container to the monitoring automatically? (y/n) | `n` |
 
    To use the default value, push the Enter key.
    If your trainer gives you a version, type this version.
+   If you type `y` for the last question, `cmk-start` does all steps of
+   [Add the host to the monitoring](#add-the-host-to-the-monitoring) for you.
 
    > **CAUTION:** You can select the version one time only. Later, `cmk-start` does not
    > ask again.
@@ -98,6 +101,81 @@ To open the desktop:
    > **Note:** This lab hides the standard services of the monitored host, for example
    > CPU, Memory and Filesystem. After a service discovery, Checkmk shows only the services
    > that are important for this course.
+
+### Add the host to the monitoring
+
+Checkmk monitors the `host` container. You install the Checkmk agent on this container,
+then you add the container to Checkmk as the host `host`.
+
+> **Note:** If you typed `y` for the last question of `cmk-start`, these steps are complete.
+> You can also do all steps automatically at a later time. Type `cmk-add-host`.
+
+**Procedure 1: Install the agent**
+
+Do these steps in a terminal of the `host` container (VS Code terminal or desktop terminal).
+
+1. Download the agent package. Replace `2.5.0p24` with your Checkmk release:
+
+   ```bash
+   cd /tmp
+   wget http://localhost:5000/cmk/check_mk/agents/check-mk-agent_2.5.0p24-1_all.deb
+   ```
+
+   > **Note:** To see all agent packages of your release, open
+   > <http://localhost:5000/cmk/check_mk/agents/> in Firefox on the desktop.
+
+2. Install the package:
+
+   ```bash
+   dpkg -i check-mk-agent_2.5.0p24-1_all.deb
+   ```
+
+**Procedure 2: Add the host in Checkmk**
+
+1. In Checkmk, click **Setup > Hosts > Hosts**.
+2. Click **Add host**.
+3. In the field **Host name**, type `host`.
+4. Click **Save & view folder**.
+5. Activate the changes. Use [Procedure 5](#procedure-5-activate-the-changes).
+
+> **Note:** Do not type an IP address. The lab network finds the host with the name `host`.
+
+> **CAUTION:** Activate the changes before the service discovery. If you do not activate
+> the changes, Checkmk 2.5 finds no services.
+
+**Procedure 3: Register the agent**
+
+The registration makes the connection between agent and Checkmk secure (TLS).
+
+1. In the terminal, type this command:
+
+   ```bash
+   cmk-agent-ctl register --hostname host --server cmk:8000 --site cmk --user cmkadmin --trust-cert
+   ```
+
+2. When the command asks for the password, type `cmk`.
+
+**Procedure 4: Discover the services**
+
+1. In Checkmk, click **Setup > Hosts > Hosts**.
+2. Click the host `host`.
+3. Click **Save & run service discovery**.
+4. Click **Accept all**.
+
+   > **Note:** If the list shows no services, wait 1 minute. Then do step 3 again.
+
+5. Activate the changes. Use [Procedure 5](#procedure-5-activate-the-changes).
+6. Make sure that the services **Check_MK** and **Check_MK Agent** show the state OK.
+
+<a id="procedure-5-activate-the-changes"></a>
+**Procedure 5: Activate the changes**
+
+The steps are different for each Checkmk version:
+
+| Checkmk version | Steps |
+|---|---|
+| 2.3 and 2.4 | In the top-right corner, click the yellow field with the number of changes. Then click **Activate on selected sites**. |
+| 2.5 | In the main menu on the left, click **Changes**. Then click **Activate pending changes**. |
 
 ### After a restart
 
