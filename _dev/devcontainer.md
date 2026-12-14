@@ -105,9 +105,12 @@ Codespaces leitet nur Ports weiter, die im Host-Container lauschen. `checkmk-por
 (nginx) lauscht dort auf 5000 und reicht an `cmk:5000` weiter. Vorher wartet die Unit, bis
 Checkmk antwortet, und überspringt mit `cmk-skip-trial-gate` die Trial-Abfrage.
 
-- **5000 steht absichtlich nicht in `forwardPorts`.** Ein fest eingetragener Port ohne
-  Listener beim Start bleibt in Codespaces dauerhaft auf 502. Codespaces erkennt ihn selbst,
-  sobald nginx lauscht (`onAutoForward: openBrowserOnce`).
+- **`forwardPorts` ist absichtlich leer.** Ein fest eingetragener Port ohne Listener in dem
+  Moment, in dem Codespaces die Weiterleitung anlegt, bleibt dauerhaft auf 502 (gemessen für
+  5000, beobachtet für 6080 ohne Checkmk-Container). Codespaces erkennt beide Ports selbst,
+  sobald sie lauschen; `portsAttributes` (Label, `openBrowser`/`openBrowserOnce`) greifen dann.
+- **`checkmk-port-run`** wartet in `ExecStart`, nicht in `ExecStartPre`: sonst bliebe der
+  Systemstart bis zum Start von Checkmk auf „starting“ hängen.
 - **`cmk-skip-trial-gate`** nutzt ein internes Checkmk-Modul
   (`cmk.utils.nonfree.pro.licensing.trial_mode_selection`). Nach einem Update des
   Checkmk-Images prüfen; Fehler stehen in `journalctl -u checkmk-port`.

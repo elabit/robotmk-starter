@@ -73,10 +73,12 @@ COPY nginx/checkmk.conf /etc/nginx/sites-available/checkmk
 RUN rm -f /etc/nginx/sites-enabled/default \
  && ln -sf /etc/nginx/sites-available/checkmk /etc/nginx/sites-enabled/checkmk
 
+COPY cmk-container-id /usr/local/bin/cmk-container-id
 COPY cmk-shell /usr/local/bin/cmk-shell
 COPY cmk-skip-trial-gate /usr/local/bin/cmk-skip-trial-gate
 COPY cmk-start /usr/local/bin/cmk-start
 COPY cmk-hide-standard-services /usr/local/bin/cmk-hide-standard-services
+COPY checkmk-port-run /usr/local/bin/checkmk-port-run
 COPY checkmk/final.mk /usr/local/share/lab/final.mk
 COPY fluxbox/ /root/.fluxbox/
 COPY units/*.service /etc/systemd/system/

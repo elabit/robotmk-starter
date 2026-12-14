@@ -14,11 +14,7 @@ set -euo pipefail
 site="${1:-${CMK_SITE_ID:-cmk}}"
 src=/usr/local/share/lab/final.mk
 
-id=$(docker ps --filter "label=com.docker.compose.service=cmk" --format '{{.ID}}' | head -1)
-if [ -z "$id" ]; then
-  echo "No running container labelled as the 'cmk' compose service." >&2
-  exit 1
-fi
+id=$(cmk-container-id)
 
 docker exec -i -u "$site" "$id" \
   sh -c "cat > /omd/sites/$site/etc/check_mk/final.mk" < "$src"

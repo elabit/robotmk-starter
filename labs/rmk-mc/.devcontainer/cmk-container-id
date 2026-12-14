@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Prints the ID of this lab's running Checkmk container, or fails.
+#
+# It looks only inside this container's OWN compose project. A filter on the
+# service name alone ("cmk") matches any Checkmk container on the Docker host;
+# on a shared Docker host (a CI runner, a developer machine) the lab scripts
+# would then talk to someone else's site. In a codespace there is only one,
+# but the lab should not depend on that.
+set -euo pipefail
+project=$(docker inspect -f '{{ index .Config.Labels "com.docker.compose.project" }}' "$(hostname)" 2>/dev/null || true)
+if [ -z "$project" ]; then
+  echo "Error: cannot find the compose project of this container." >&2
+  exit 1
+fi
+id=$(docker ps -q --filter "label=com.docker.compose.project=${project}" \
+                  --filter "label=com.docker.compose.service=cmk" | head -1)
+if [ -z "$id" ]; then
+  echo "Error: Checkmk does not run. Start it with: cmk-start" >&2
+  exit 1
+fi
+echo "$id"
