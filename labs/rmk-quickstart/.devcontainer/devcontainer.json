@@ -1,7 +1,7 @@
 {
   "name": "rmk-quickstart",
   "dockerComposeFile": "docker-compose.yml",
-  "service": "host",
+  "service": "rmk",
   // The lab root, not /workspaces: RobotCode and VS Code read robot.toml and
   // .vscode/settings.json from the root of the opened folder.
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",

@@ -10,7 +10,7 @@ set -euo pipefail
 D="$(cd "$(dirname "$0")/../template/.devcontainer" && pwd)"
 docker compose -f "$D/docker-compose.yml" up -d --build
 trap 'docker compose -f "$D/docker-compose.yml" down -v' EXIT
-ex() { docker compose -f "$D/docker-compose.yml" exec -T host "$@"; }
+ex() { docker compose -f "$D/docker-compose.yml" exec -T rmk "$@"; }
 
 for _ in $(seq 1 60); do
   ex bash -lc 'curl -s -o /dev/null --max-time 3 http://127.0.0.1:6080/' 2>/dev/null && break
@@ -96,7 +96,7 @@ done
 # answer is what a forwarding proxy reports as 502.
 docker compose -f "$D/docker-compose.yml" stop cmk >/dev/null 2>&1
 sleep 3
-docker compose -f "$D/docker-compose.yml" restart host >/dev/null 2>&1
+docker compose -f "$D/docker-compose.yml" restart rmk >/dev/null 2>&1
 sleep 20
 if ex bash -lc 'timeout 3 bash -c "</dev/tcp/127.0.0.1/5000"' 2>/dev/null; then
   echo "FAIL: port 5000 is open while Checkmk is down — that is a 502 waiting to happen"

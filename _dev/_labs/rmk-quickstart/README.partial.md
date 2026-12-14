@@ -7,7 +7,7 @@ Two machines, on purpose:
 | | |
 |---|---|
 | `cmk` | A Checkmk site, already installed and started |
-| `host` | A plain Linux machine with systemd — where you work, and what Checkmk monitors |
+| `rmk` | A plain Linux machine with systemd — where you work, and what Checkmk monitors |
 
 In a real setup the monitoring server and the monitored host are never the same
 computer, and everything from module 2 onwards depends on them being separate.

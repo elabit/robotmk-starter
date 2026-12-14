@@ -1,11 +1,11 @@
 {
   "name": "{{ example_name }}",
   "dockerComposeFile": "docker-compose.yml",
-  "service": "host",
+  "service": "rmk",
 {%- if cmk_on_demand %}
-  // Checkmk on demand: only the host starts with the codespace. The learner
+  // Checkmk on demand: only rmk starts with the codespace. The learner
   // starts the cmk service later with `cmk-start` (RMKS_CMK_ON_DEMAND=true).
-  "runServices": ["host"],
+  "runServices": ["rmk"],
 {%- endif %}
   // The lab root, not /workspaces: RobotCode and VS Code read robot.toml and
   // .vscode/settings.json from the root of the opened folder.

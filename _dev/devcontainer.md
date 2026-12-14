@@ -39,7 +39,7 @@ den passenden Devcontainer-Typ. Kein separates `.devcontainer-type`-File nötig.
 | `desktop` | `desktop` | Python-Image + noVNC-Desktop |
 | `headless` | `headless` | Python-Image, kein VNC |
 | `cmk25` | `cmk25` | Checkmk Pro 2.5 + desktop-lite + RCC |
-| `cmk25-split` | `cmk25-split` | Zwei Container: Checkmk Pro 2.5 (`cmk`) und überwachter Debian-Host mit systemd + Desktop (`host`) |
+| `cmk25-split` | `cmk25-split` | Zwei Container: Checkmk Pro 2.5 (`cmk`) und überwachter Debian-Host mit systemd + Desktop (`rmk`; auch der Hostname in Checkmk) |
 | nicht gesetzt / keine `.env` | — | Injektion übersprungen |
 
 ### VNC-Auflösung (`VNC_RESOLUTION`)
@@ -120,7 +120,7 @@ Checkmk antwortet, und überspringt mit `cmk-skip-trial-gate` die Trial-Abfrage.
   in `final.mk` statt in den Setup-Regeln, damit Teilnehmer keine fremde Regel sehen.
 
 **Checkmk bei Bedarf** (`RMKS_CMK_ON_DEMAND=true` in `template/.env`, Copier-Variable
-`cmk_on_demand`): Der Codespace startet nur den Host (`runServices: ["host"]`). Für Kurse,
+`cmk_on_demand`): Der Codespace startet nur den Host (`runServices: ["rmk"]`). Für Kurse,
 die tagelang ohne Checkmk arbeiten: kleinere Maschine, Image-Download erst am Tag X.
 
 - `cmk-start` (im Host) startet den `cmk`-Service per `docker compose -p <eigenes Projekt>`

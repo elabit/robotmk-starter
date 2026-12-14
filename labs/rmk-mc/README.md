@@ -12,7 +12,7 @@ The lab has two containers:
 
 | Container | Function |
 |---|---|
-| `host` | The machine that you work on. This host is monitored by Checkmk. |
+| `rmk` | The machine that you work on. Checkmk monitors this machine as the host `rmk`. |
 | `cmk` | The Checkmk site. |
 
 
@@ -37,7 +37,7 @@ VS Code will detect `.devcontainer/devcontainer.json` and prompt you to reopen i
 
 ## Lab day 1-3
 
-On days 1 to 3, you only work with the `host` container. The lab does not start Checkmk automatically.  
+On days 1 to 3, you only work with the `rmk` container. The lab does not start Checkmk automatically.  
 
 1. Click the button "Open in Github Codespaces" above. A new tab should open.
 2. Click on **Change options**.
@@ -72,7 +72,7 @@ To open the desktop:
    |---|---|
    | Step 1 of 2: Type the Checkmk version (for example `2.4` or `2.5`) | Latest stable version |
    | Step 2 of 2: Type the release (for example `2.5.0p24`) | Latest release of this version |
-   | Add the host container to the monitoring automatically? (y/n) | `n` |
+   | Add the rmk container to the monitoring automatically? (y/n) | `n` |
 
    To use the default value, push the Enter key.
    If your trainer gives you a version, type this version.
@@ -103,15 +103,15 @@ To open the desktop:
 
 ### Add the host to the monitoring
 
-Checkmk monitors the `host` container. You install the Checkmk agent on this container,
-then you add the container to Checkmk as the host `host`.
+Checkmk monitors the `rmk` container. You install the Checkmk agent on this container,
+then you add the container to Checkmk as the host `rmk`.
 
 > **Note:** If you typed `y` for the last question of `cmk-start`, these steps are complete.
 > You can also do all steps automatically at a later time. Type `cmk-add-host`.
 
 **Procedure 1: Install the agent**
 
-Do these steps in a terminal of the `host` container (VS Code terminal or desktop terminal).
+Do these steps in a terminal of the `rmk` container (VS Code terminal or desktop terminal).
 
 1. Download the agent package. Replace `2.5.0p24` with your Checkmk release:
 
@@ -133,11 +133,11 @@ Do these steps in a terminal of the `host` container (VS Code terminal or deskto
 
 1. In Checkmk, click **Setup > Hosts > Hosts**.
 2. Click **Add host**.
-3. In the field **Host name**, type `host`.
+3. In the field **Host name**, type `rmk`.
 4. Click **Save & view folder**.
 5. Activate the changes. Use [Procedure 5](#procedure-5-activate-the-changes).
 
-> **Note:** Do not type an IP address. The lab network finds the host with the name `host`.
+> **Note:** Do not type an IP address. The lab network finds the host with the name `rmk`.
 
 > **CAUTION:** Activate the changes before the service discovery. If you do not activate
 > the changes, Checkmk 2.5 finds no services.
@@ -149,7 +149,7 @@ The registration makes the connection between agent and Checkmk secure (TLS).
 1. In the terminal, type this command:
 
    ```bash
-   cmk-agent-ctl register --hostname host --server cmk:8000 --site cmk --user cmkadmin --trust-cert
+   cmk-agent-ctl register --hostname rmk --server cmk:8000 --site cmk --user cmkadmin --trust-cert
    ```
 
 2. When the command asks for the password, type `cmk`.
@@ -157,7 +157,7 @@ The registration makes the connection between agent and Checkmk secure (TLS).
 **Procedure 4: Discover the services**
 
 1. In Checkmk, click **Setup > Hosts > Hosts**.
-2. Click the host `host`.
+2. Click the host `rmk`.
 3. Click **Save & run service discovery**.
 4. Click **Accept all**.
 

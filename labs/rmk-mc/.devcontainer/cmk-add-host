@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Adds this container ("host") to the monitoring of the lab's Checkmk site, the
+# Adds this container ("rmk") to the monitoring of the lab's Checkmk site, the
 # way a learner does it by hand, but through the REST API:
 #
 #   1. Wait until the site answers.
@@ -30,10 +30,10 @@
 #   - The discovery of a single host returns 200 with the result in 2.3-2.5
 #     (no background job); only a 302 would mean "wait".
 #
-# Usage: cmk-add-host [HOSTNAME]   (default: host, the compose service name)
+# Usage: cmk-add-host [HOSTNAME]   (default: rmk, the compose service name)
 set -euo pipefail
 
-name="${1:-host}"
+name="${1:-rmk}"
 site="${CMK_SITE_ID:-cmk}"
 user=cmkadmin
 password=cmk

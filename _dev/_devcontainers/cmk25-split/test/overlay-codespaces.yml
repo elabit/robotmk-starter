@@ -1,8 +1,9 @@
 # Pulled verbatim from a real Codespace on 2026-08-31 from
 # /workspaces/.codespaces/.persistedshare/docker-compose.codespaces.yml
 # Kept here so a lab can be checked against what Codespaces really merges in.
+# Only change: the service name follows the lab (host -> rmk).
 services:
-  host:
+  rmk:
     volumes:
     - /root/.codespaces/shared:/workspaces/.codespaces/shared:rw
     - /var/lib/docker/codespacemount/.persistedshare:/workspaces/.codespaces/.persistedshare:rw

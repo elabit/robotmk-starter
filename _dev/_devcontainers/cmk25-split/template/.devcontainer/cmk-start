@@ -2,7 +2,7 @@
 # Starts the Checkmk container of this lab.
 #
 # For labs generated with RMKS_CMK_ON_DEMAND=true, the codespace starts without
-# Checkmk (runServices: ["host"]). A course that works for days without
+# Checkmk (runServices: ["rmk"]). A course that works for days without
 # Checkmk then runs on a smaller machine and pulls the image only on the day it
 # is needed. The learner types `cmk-start` on that day; the rest is automatic:
 # checkmk-port.service waits for the site, skips the trial gate and opens 5000.
@@ -29,7 +29,7 @@
 # public on Docker Hub. Minor versions before 2.3 are not offered: Robotmk
 # needs 2.3 or later.
 #
-# Then it asks whether to add this container ("host") to the monitoring
+# Then it asks whether to add this container ("rmk") to the monitoring
 # automatically (default: no, because the course teaches it). With "yes" it runs
 # cmk-add-host, which waits for the site and does it through the REST API.
 #
@@ -147,7 +147,7 @@ else
       echo "The version list is not available. The lab uses the default version."
     fi
     echo
-    add_host=$(ask "Add the host container to the monitoring automatically? (y/n)" n y n)
+    add_host=$(ask "Add the rmk container to the monitoring automatically? (y/n)" n y n)
     echo
   fi
   if [ -n "$image" ]; then
@@ -169,6 +169,6 @@ echo "User name: cmkadmin    Password: cmk"
 
 if [ "${add_host:-n}" = y ]; then
   echo
-  echo "The lab adds the host container to the monitoring. Wait until Checkmk is ready."
+  echo "The lab adds the rmk container to the monitoring. Wait until Checkmk is ready."
   cmk-add-host
 fi
