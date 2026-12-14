@@ -1,0 +1,15 @@
+{
+  "policies": {
+    "Preferences": {
+      "browser.rights.3.shown": { "Value": true, "Status": "locked" },
+      "datareporting.policy.dataSubmissionPolicyBypassNotification": { "Value": true, "Status": "locked" },
+      "browser.sessionstore.resume_from_crash": { "Value": false, "Status": "locked" },
+      "browser.startup.page": { "Value": 1, "Status": "locked" }
+    },
+    "DisableTelemetry": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "DisableDefaultBrowserAgent": true,
+    "DontCheckDefaultBrowser": true
+  }
+}

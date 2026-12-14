@@ -1,0 +1,14 @@
+[Unit]
+Description=Start Checkmk again after a restart, once the learner has started it
+# Only for labs with Checkmk on demand: the codespace brings up the host alone
+# on every start, so a Checkmk the learner started on day 4 would stay stopped
+# after the next restart. cmk-start leaves this marker; without it, nothing runs.
+ConditionPathExists=/var/lib/lab/checkmk-wanted
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/cmk-start
+
+[Install]
+WantedBy=multi-user.target

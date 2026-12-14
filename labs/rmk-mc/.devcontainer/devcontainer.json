@@ -1,10 +1,21 @@
 {
   "name": "rmk-mc",
   "dockerComposeFile": "docker-compose.yml",
-  "service": "host",
-  "workspaceFolder": "/workspaces",
+  "service": "rmk",
+  // Checkmk on demand: only rmk starts with the codespace. The learner
+  // starts the cmk service later with `cmk-start` (RMKS_CMK_ON_DEMAND=true).
+  "runServices": ["rmk"],
+  // The lab root, not /workspaces: RobotCode and VS Code read robot.toml and
+  // .vscode/settings.json from the root of the opened folder.
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "overrideCommand": false,
   "remoteUser": "root",
+  // RCC prebuild (RMKS_RCC_PREBUILD=true): build the holotree environment from
+  // the lab's conda.yaml at creation, then point PATH and VS Code at it.
+  // The scripts live in the image, so a learner cannot break them by editing
+  // workspace files.
+  "onCreateCommand": "lab-oncreate",
+  "postCreateCommand": "lab-postcreate ${containerWorkspaceFolder}",
   "containerEnv": {
     "CMK_URL": "http://cmk:5000/cmk",
     "CMK_SITE_ID": "cmk"
@@ -15,17 +26,23 @@
   },
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "d-biehl.robotcode"]
+      // "-" keeps the Python Environments extension out. ms-python.python pulls
+      // it in, and it overrides python.defaultInterpreterPath, so VS Code and
+      // RobotCode would not use the RCC environment.
+      "extensions": ["ms-python.python", "d-biehl.robotcode", "-ms-python.vscode-python-envs"]
     }
   },
-  // 5000 is deliberately NOT listed. checkmk-port.service opens it only once
-  // Checkmk answers (~70 s after start). A statically forwarded port that has no
-  // listener at codespace start stays stuck on 502 in Codespaces, even after
-  // nginx comes up. Left out, Codespaces auto-detects it the moment nginx
-  // listens, and portsAttributes below still applies.
-  "forwardPorts": [6080],
+  // No port is listed here, on purpose. A statically forwarded port that has no
+  // listener at the moment Codespaces sets up the forward stays on 502 for good,
+  // even after the listener comes up. Measured for 5000 (nginx waits for
+  // Checkmk). 6080 showed the same 502 as soon as the codespace started without
+  // the Checkmk container: websockify needs a second after systemd starts, and
+  // the faster codespace set up the forward before that. Left out,
+  // Codespaces auto-detects each port the moment it listens, and the
+  // portsAttributes below still apply.
+  "forwardPorts": [],
   "portsAttributes": {
     "6080": { "label": "Desktop (noVNC)", "onAutoForward": "openBrowser" },
-    "5000": { "label": "Checkmk", "onAutoForward": "openBrowserOnce" }
+    "5000": { "label": "Checkmk", "onAutoForward": "silent" }
   }
 }

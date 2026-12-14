@@ -3,9 +3,9 @@
 # to install must NOT be baked into the image.
 set -euo pipefail
 D="$(cd "$(dirname "$0")/../template/.devcontainer" && pwd)"
-docker compose -f "$D/docker-compose.yml" up -d --build host
+docker compose -f "$D/docker-compose.yml" up -d --build rmk
 trap 'docker compose -f "$D/docker-compose.yml" down -v' EXIT
-ex() { docker compose -f "$D/docker-compose.yml" exec -T host "$@"; }
+ex() { docker compose -f "$D/docker-compose.yml" exec -T rmk "$@"; }
 
 s=""
 for _ in $(seq 1 30); do

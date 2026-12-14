@@ -1,0 +1,7 @@
+# Environment: the Robotmk Masterclass (lab rmk-mc).
+# conda.yaml is written by hand, not rendered from versions.env: it carries the
+# exact package set the Masterclass needs, with its own version ranges.
+# Edit template/conda.yaml here; the lab's copy is overwritten on every generate.
+
+_subdirectory: template
+_answers_file: .copier-env-answers.yml

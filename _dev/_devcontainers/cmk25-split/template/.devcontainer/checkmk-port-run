@@ -1,0 +1,25 @@
+#!/bin/sh
+# ExecStart of checkmk-port.service: wait for Checkmk, prepare the site, then
+# become nginx on port 5000.
+#
+# Why one script and not ExecStartPre lines: a Type=simple unit counts as
+# "starting" until its ExecStartPre lines are done. With Checkmk on demand the
+# wait lasts until day 4, so the boot never finished (`systemctl
+# is-system-running` stayed at "starting"). Here the unit is active at once and
+# only the port waits.
+#
+# Do not open the port before there is something behind it: a port that shows
+# up in the PORTS tab and answers 502 is worse than a port that is not there yet.
+
+# 1. Wait until the site answers. No time limit: with Checkmk on demand, the
+#    learner starts it days later with cmk-start.
+until curl -s -o /dev/null --max-time 3 http://cmk:5000/cmk/; do sleep 2; done
+
+# 2. Prepare the site. A failure here must never keep Checkmk unreachable:
+#    the trial gate and the extra services are a nuisance, a closed port is a
+#    dead lab. Errors go to `journalctl -u checkmk-port`.
+/usr/local/bin/cmk-skip-trial-gate cmk || echo "cmk-skip-trial-gate failed" >&2
+/usr/local/bin/cmk-hide-standard-services cmk || echo "cmk-hide-standard-services failed" >&2
+
+# 3. Open the port. exec, so systemd supervises nginx itself.
+exec /usr/sbin/nginx -g 'daemon off;'

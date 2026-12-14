@@ -3,17 +3,25 @@
 # depends on them being separate.
 services:
   cmk:
-    image: checkmk/check-mk-pro:2.5.0-latest
+    # The Checkmk image plus vim (Dockerfile.cmk). cmk-start sets CMK_IMAGE
+    # when the learner selects a version. Everything else (Codespaces, plain
+    # compose) gets the default.
+    build:
+      context: .
+      dockerfile: Dockerfile.cmk
+      args:
+        CMK_IMAGE: ${CMK_IMAGE:-checkmk/check-mk-pro:2.5.0-latest}
     environment:
       CMK_PASSWORD: cmk
       CMK_SITE_ID: cmk
     # Deliberately NOT published on the machine. Publishing it made Codespaces
     # forward the VM's port straight to Checkmk's Apache, bypassing the proxy in
-    # the host container — so every redirect was built from "Host: localhost:5000"
+    # the rmk container — so every redirect was built from "Host: localhost:5000"
     # and sent the learner to their own machine. The only way in is through the
-    # host container, which is where the proxy lives.
+    # rmk container, which is where the proxy lives.
 
-  host:
+  # The service name is also the host name in Checkmk (cmk-add-host, README).
+  rmk:
     build:
       context: .
       dockerfile: Dockerfile.host
@@ -25,14 +33,18 @@ services:
     tmpfs:
       - /run
       - /run/lock
-    # At runtime this file lives in <lab>/.devcontainer/, so `..` is the lab
-    # root. In a Codespace this bind is replaced by the one from Codespaces'
-    # own overlay — compose merges volumes by target, and the later file wins.
+    # At runtime this file lives in <lab>/.devcontainer/, so `../..` is the
+    # folder that CONTAINS the lab, and the lab is /workspaces/<lab-folder>.
+    # That is the same layout as in a Codespace, where this bind is replaced by
+    # Codespaces' own overlay (compose merges volumes by target, the later file
+    # wins) and the repo is /workspaces/<repo>. devcontainer.json opens
+    # /workspaces/${localWorkspaceFolderBasename}, so VS Code gets the lab root
+    # with robot.toml and .vscode/ in both cases.
     volumes:
       # The host's Docker socket, so `cmk-shell` can reach the Checkmk container.
       # This hands the container control over the machine's Docker — acceptable
       # for a throwaway lab, and stated here so nobody adopts it by accident.
       - /var/run/docker.sock:/var/run/docker.sock
-      - ..:/workspaces:cached
+      - ../..:/workspaces:cached
     command: []
     shm_size: 1gb
