@@ -15,8 +15,18 @@ site="${1:-${CMK_SITE_ID:-cmk}}"
 
 id=$(cmk-container-id)
 
+# The gate exists from Checkmk 2.5 on. Older versions (cmk-start can start
+# 2.3 or 2.4) have no such module and no gate: nothing to do then.
 docker exec -u "$site" "$id" \
-  env OMD_ROOT="/omd/sites/$site" OMD_SITE="$site" "/omd/sites/$site/bin/python3" -c \
-  'from datetime import UTC, datetime; import cmk.utils.paths; from cmk.utils.nonfree.pro.licensing.trial_mode_selection import TrialSelectionState, save_selection; save_selection(cmk.utils.paths.var_dir, TrialSelectionState(selected_by="cmkadmin", selected_at=datetime.now(tz=UTC)))'
-
-echo "Trial selection saved for site $site."
+  env OMD_ROOT="/omd/sites/$site" OMD_SITE="$site" "/omd/sites/$site/bin/python3" -c '
+import sys
+try:
+    from cmk.utils.nonfree.pro.licensing.trial_mode_selection import TrialSelectionState, save_selection
+except ModuleNotFoundError:
+    print("No trial gate in this Checkmk version. Nothing to do.")
+    sys.exit(0)
+from datetime import UTC, datetime
+import cmk.utils.paths
+save_selection(cmk.utils.paths.var_dir, TrialSelectionState(selected_by="cmkadmin", selected_at=datetime.now(tz=UTC)))
+print("Trial selection saved for site '"$site"'.")
+'

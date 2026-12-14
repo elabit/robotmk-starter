@@ -127,6 +127,14 @@ die tagelang ohne Checkmk arbeiten: kleinere Maschine, Image-Download erst am Ta
   ins selbe Netzwerk. Die Compose-Datei liegt dafür als Kopie im Image
   (`/usr/local/share/lab/`). Existiert der Container schon, nutzt es `docker start`, nie
   `compose up`: ein abweichender Config-Hash würde ihn neu anlegen und die Site löschen.
+- **Versionswahl:** Beim ersten Start in einem interaktiven Terminal fragt `cmk-start` zuerst
+  die Minor-Version (ab 2.3), dann das Patch-Release; Default ist jeweils das neueste
+  stabile Release (`X.Y.0pN`, ohne Dailies/Betas/Rebuilds). Die Listen kommen live von der
+  Docker-Hub-API (`name`-Filter `X.Y.0p`, `next` mit `\u0026` dekodiert). Ab 2.5
+  `checkmk/check-mk-pro`, darunter `checkmk/check-mk-cloud` (Pro gibt es erst ab 2.5, die
+  Enterprise-Images sind nicht öffentlich). Die Wahl geht als `CMK_IMAGE` an Compose
+  (`image: ${CMK_IMAGE:-checkmk/check-mk-pro:2.5.0-latest}`). Ohne Terminal oder ohne
+  Docker Hub: Default ohne Frage. `cmk-skip-trial-gate` tut vor 2.5 nichts (kein Gate).
 - `cmk-start` setzt `/var/lib/lab/checkmk-wanted`; `checkmk-resume.service` startet Checkmk
   damit nach jedem Neustart des Codespace wieder. Ein **Rebuild** löscht die Markierung,
   dann ist `cmk-start` erneut nötig.

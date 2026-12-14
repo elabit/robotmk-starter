@@ -47,16 +47,29 @@ To open the desktop:
    cmk-start
    ```
 
-3. Wait. The first start downloads Checkmk. This can take up to 5 minutes.
-4. Make sure that Checkmk opens in a new browser tab.
-5. If no browser tab opens, do these steps:
+3. Select the Checkmk version. `cmk-start` asks two questions:
+
+   | Question | Default value |
+   |---|---|
+   | Step 1 of 2: Type the Checkmk version (for example `2.4` or `2.5`) | Latest stable version |
+   | Step 2 of 2: Type the release (for example `2.5.0p24`) | Latest release of this version |
+
+   To use the default value, push the Enter key.
+   If your trainer gives you a version, type this version.
+
+   > **CAUTION:** You can select the version one time only. Later, `cmk-start` does not
+   > ask again.
+
+4. Wait. The first start downloads Checkmk. This can take up to 5 minutes.
+5. Make sure that Checkmk opens in a new browser tab.
+6. If no browser tab opens, do these steps:
    1. In VS Code, click the **PORTS** tab.
    2. Find the line **Checkmk** (port 5000).
    3. Click the globe icon in this line.
 
    > **Note:** Port 5000 shows in the **PORTS** tab only when Checkmk is ready.
 
-6. Log in to Checkmk:
+7. Log in to Checkmk:
 
    | Field | Value |
    |---|---|
