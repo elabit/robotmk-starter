@@ -89,6 +89,11 @@ COPY checkmk-port-run /usr/local/bin/checkmk-port-run
 COPY lab-root lab-oncreate lab-postcreate /usr/local/bin/
 COPY checkmk/final.mk /usr/local/share/lab/final.mk
 COPY fluxbox/ /root/.fluxbox/
+# Firefox is killed whenever the codespace or the desktop stops. On the next
+# start it counts that as a crash and restores the old tabs, so a page the
+# learner opened once (for example the agent list) came back on every start.
+# The policy turns the crash restore off and always starts on the home page.
+COPY firefox/policies.json /etc/firefox/policies/policies.json
 COPY units/*.service /etc/systemd/system/
 RUN systemctl disable nginx 2>/dev/null || true; \
     systemctl mask nginx; \
