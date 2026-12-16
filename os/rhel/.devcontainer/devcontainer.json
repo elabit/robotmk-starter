@@ -3,6 +3,8 @@
   "image": "rockylinux/rockylinux:10",
   "customizations": {
     "vscode": {
+      // No activation command from the Python extension in new terminals.
+      "settings": { "python.terminal.activateEnvironment": false },
       "extensions": [
         "ms-python.python",
         "d-biehl.robotcode",

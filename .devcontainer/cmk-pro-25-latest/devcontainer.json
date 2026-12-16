@@ -14,6 +14,12 @@
     "CMK_PASSWORD": "cmk",
     "CMK_SITE_ID": "cmk"
   },
+  "customizations": {
+    "vscode": {
+      // No activation command from the Python extension in new terminals.
+      "settings": { "python.terminal.activateEnvironment": false },
+    }
+  },
   "remoteEnv": {
     "DISPLAY": ":1"
   },

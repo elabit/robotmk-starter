@@ -30,6 +30,8 @@
   },
   "customizations": {
     "vscode": {
+      // No activation command from the Python extension in new terminals.
+      "settings": { "python.terminal.activateEnvironment": false },
       // "-" keeps the Python Environments extension out. ms-python.python pulls
       // it in, and it overrides python.defaultInterpreterPath, so VS Code and
       // RobotCode would not use the RCC environment.
