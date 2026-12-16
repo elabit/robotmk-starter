@@ -1,0 +1,24 @@
+# Settings for RobotCode in the module m-web.
+# This file has no settings for normal runs. It has only the profile "proxy".
+#
+# Select the profile in VS Code: command "RobotCode: Select Configuration Profiles".
+# Select the profile on the command line (in the folder m-web):
+#   robotcode -p proxy robot c-advanced/l-proxy
+
+[profiles.proxy]
+description = "Start a local proxy (mitmproxy) before the run. Stop the proxy after the run."
+# RobotCode starts the run through this command.
+# The path is relative to the folder m-web. Start VS Code or the command line in this folder.
+wrapper = ["python", "proxy/with_proxy.py"]
+
+# Settings for the proxy. The script proxy/with_proxy.py reads these environment variables.
+[profiles.proxy.env]
+RMK_PROXY_PORT = "8888"
+RMK_PROXY_USER = "student"
+RMK_PROXY_PASSWORD = "robotmk"
+
+# Settings for the tests. Use the same values as in [profiles.proxy.env].
+[profiles.proxy.variables]
+PROXY_SERVER = "http://127.0.0.1:8888"
+PROXY_USER = "student"
+PROXY_PASSWORD = "robotmk"

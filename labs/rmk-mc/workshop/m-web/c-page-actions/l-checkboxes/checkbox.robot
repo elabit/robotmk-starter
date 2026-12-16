@@ -1,14 +1,19 @@
 *** Settings ***
-Resource  ../../Resources/BrowserCommon.resource
-Suite Setup  Browser Initialization  ${URL}
+Resource        ../../Resources/BrowserCommon.resource
+# The file selectors.resource contains the selectors for this exercise.
+Resource        selectors.resource
+
+Suite Setup     Browser Init
+Test Setup      Session Init    ${URL}
+
 
 *** Variables ***
-${URL}  https://the-internet.herokuapp.com/checkboxes
-${SEL_OPTION2}  //input[2]
+${URL}      https://the-internet.herokuapp.com/checkboxes
+
 
 *** Test Cases ***
 Toggle Checkbox
-    No Operation
-    # Read the status of the second checkbox (use the selector from the Variables section)
-    # activate it, if unchecked. 
-    # deactivate it, if checked. 
+    # -> Read the state of checkbox 2. Use ${SEL_CHECKBOX_2}.
+    # -> If checkbox 2 is not checked, check it.
+    # -> If checkbox 2 is checked, uncheck it.
+    No Operation    # 🔴 Set a breakpoint here.

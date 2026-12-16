@@ -1,20 +1,24 @@
 *** Settings ***
-Resource  ../../Resources/BrowserCommon.resource
-Suite Setup  Browser Init
-Test Setup  Session Init  ${URL}
+Resource        ../../../Resources/BrowserCommon.resource
+Resource        ../../../c-page-actions/l-entering-text/selectors.resource
+
+Suite Setup     Browser Init
+Test Setup      Session Init    ${URL}
+
 
 *** Variables ***
-${URL}  https://playwright.dev
+${URL}      https://playwright.dev
 
 
 *** Test Cases ***
 Quick Search On Playwright
-    Click  button.DocSearch-Button
-    Fill Text  input#docsearch-input  download
-    Keyboard Key  press  Enter
+    Click    ${SEL_SEARCH_BUTTON}
+    Fill Text    ${SEL_SEARCH_INPUT}    download
+    Keyboard Key    press    Enter
 
 Delayed Search On Playwright
-    # (sends the shortcut to the nav bar)
-    Press Keys  nav  CTRL+K
-    Type Text  input#docsearch-input  download  delay=400 ms
-    Press Keys  input#docsearch-input  Enter
+    # Send the shortcut "Control+k" to the navigation bar.
+    # Playwright knows the modifier "Control", not "CTRL".
+    Press Keys    ${SEL_NAVBAR}    Control+k
+    Type Text    ${SEL_SEARCH_INPUT}    download    delay=400 ms
+    Press Keys    ${SEL_SEARCH_INPUT}    Enter

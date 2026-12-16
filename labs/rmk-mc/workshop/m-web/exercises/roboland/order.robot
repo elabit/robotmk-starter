@@ -1,58 +1,70 @@
 *** Settings ***
-Documentation  This suite tests the point of sale application in the Roboland theme park.
-Resource   ./Resources/BrowserCommon.resource
- 
-Suite Setup  Browser Initialization  ${URL}
- 
+Documentation       This suite tests the point of sale application in the Roboland theme park.
+
+Resource            ../../Resources/BrowserCommon.resource
+# The file selectors.resource contains the selectors for this exercise.
+Resource            selectors.resource
+
+Suite Setup         Browser Init
+# -> Before each test, reset the park. Use a Test Setup keyword:
+#    1. Session Init with the URL ${URL}reset
+#    2. Click ${SEL_RESET_CONFIRM}
+
+
 *** Variables ***
- 
-${URL}       # get your demo instance at https://demo.robotmk.org/
- 
- 
+# -> Get your workspace at https://demo.robotmk.org/.
+#    Write the URL of your workspace here, with "/" at the end.
+#    Example: https://demo.robotmk.org/w/<your key>/
+${URL}              ${EMPTY}
+
+
 *** Test Cases ***
-
-# -> Before the test starts, make sure that the application gets reset (use the test setup for this)
-
 Order Arrives At Booth
-    # -> Use the keyword "Open Booth" to open the order booth
-    Open Booth  ...
-    
-    # -> Use the keyword "Order item" which tales the item to order as argument.
-    # Order a classic burger and large fries.
+    # -> Use the keyword "Open Booth" to open the till. The argument is "till".
+    Open Booth    ...
+
+    # -> Use the keyword "Order Item". The argument is the item to order.
+    #    Order one Robo Burger and one Fries large.
     # Order Item
     # Order Item
 
     Submit Order
-    
-    # -> Use the keyword "Check Receipt" to verify that both items are shown and the total price is 10,80 €
-    Check Receipt
-    
-    # -> Use the keyword "Open Booth" to open the burger booth
-    Open Booth  ...
 
-    # -> Use the keyword "Check Booth Queue" to test for both items
+    # -> Use the keyword "Check Receipt". Make sure that the receipt shows both items
+    #    and the total "10,80 €".
+    Check Receipt
+
+    # -> Use the keyword "Open Booth" to open the burger booth. The argument is "burger".
+    Open Booth    ...
+
+    # -> Use the keyword "Check Booth Queue". Make sure that the column "open" shows both items.
     Check Booth Queue
- 
-   
+
+
 *** Keywords ***
- 
 Open Booth
-    # -> complete
+    [Arguments]    ${booth}
+    # -> Complete this keyword. Click the link of the booth in the navigation bar.
+    #    Selector: css=[data-test="nav-${booth}"]    (example: ${SEL_NAV_TILL})
     No Operation
 
 Order Item
-    # -> complete
+    [Arguments]    ${sku}
+    # -> Complete this keyword. Click the item button on the till.
+    #    Selector: css=[data-test="item-${sku}"]    (example: ${SEL_ITEM_BURGER_CLASSIC})
+    #    The sku of Robo Burger is "burger-classic". The sku of Fries large is "fries-large".
     No Operation
 
 Submit Order
-    # -> complete
+    # -> Complete this keyword. Use ${SEL_PLACE_ORDER}.
     No Operation
 
 Check Receipt
-    # -> complete
+    # -> Complete this keyword. Use the selectors that start with ${SEL_RECEIPT}.
+    #    Close the receipt at the end. Use ${SEL_RECEIPT_CLOSE}.
     No Operation
-    # (The Receipt can be closed with a click anywhere)
 
-Check Booth Queue    
-    # -> complete
+Check Booth Queue
+    # -> Complete this keyword. Use ${SEL_OPEN_TICKET_ITEMS}.
+    #    The booth shows new orders after up to 2 seconds. Use an assertion that waits.
     No Operation

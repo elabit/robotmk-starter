@@ -1,14 +1,14 @@
 *** Settings ***
-Resource  ../../Resources/BrowserCommon.resource
-Suite Setup  Browser Initialization  ${URL}
+Resource  ../../../Resources/BrowserCommon.resource
+Resource  ../../../c-assertions/l-assert-count/selectors.resource
+Suite Setup  Browser Init
+Test Setup  Session Init  ${URL}
 # Define a template keyword with embedded argument,
 # executed for each iteration
 Test Template  Verify Amount Of "${category}" Category
 
 *** Variables ***
 ${URL}  https://ginandjuice.shop/catalog
-# Storing the selector for the articles
-${SEL_CATEGORY}  //section[@class='container-list-tiles']/a[starts-with(@href, '/catalog/product')]
 @{CATEGORIES}  
 ...    Accessories  
 ...    Accompaniments
@@ -33,5 +33,5 @@ Verify Amount Of "${category}" Category
     # Navigate to the category
     Click  "${category}"
     Get Element Count  
-    ...    ${SEL_CATEGORY}  >=  3
-    ...    message=Expected at least {expected} articles in category ${category}, found {value}.
+    ...    ${SEL_PRODUCT_TILES}  >=  3
+    ...    message=Expected at least 3 articles in category ${category}, found {value}.

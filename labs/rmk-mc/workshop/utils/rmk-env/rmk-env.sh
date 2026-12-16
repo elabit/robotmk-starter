@@ -131,13 +131,12 @@ channels:
 dependencies:
 - python=3.12.3
 - pip=23.2.1
-- nodejs=22.11.0
 - pip:
-  - robotframework==7.2
-  - robotframework-browser==19.12.4
+  - robotframework>=7.5
+  - robotframework-browser[bb]>=21.0
 
 rccPostInstall:
-- rfbrowser init
+- rfbrowser install chromium
 EOF_CONDA_PW
 
     # Create rccdiag.yaml (RCC network diagnostics configuration)
@@ -199,10 +198,9 @@ channels:
 dependencies:
 - python=3.12
 - pip=23.2.1
-- nodejs=22.11.0
 - pip:
-  - robotframework==7.1.1
-  - robotframework-browser==19.12.4
+  - robotframework>=7.5
+  - robotframework-browser[bb]>=21.0
 EOF_ROBOTMK_ENV_PW
 
     # Create robotmk-setup-rf.yaml (CSM post-build for Robot Framework)
@@ -219,10 +217,11 @@ EOF_ROBOTMK_SETUP_RF
 # AFTER the environment has been created. 
 #
 post_build_commands:
- - name: rfbrowser_init
+ - name: rfbrowser_install
    command:
      - rfbrowser
-     - init
+     - install
+     - chromium
 EOF_ROBOTMK_SETUP_PW
 
     echo "$temp_dir"

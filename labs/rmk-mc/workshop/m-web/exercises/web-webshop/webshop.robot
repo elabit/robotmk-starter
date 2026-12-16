@@ -1,13 +1,16 @@
 *** Settings ***
 Documentation     Synthetic monitoring demo – Checkout flow (no payment)
 
-Resource          Resources/lib-browser.resource
+Resource          ../../Resources/BrowserCommon.resource
+# The file selectors.resource contains the selectors for this exercise.
+Resource          selectors.resource
 Resource          Resources/authentication.resource
 Resource          Resources/catalog.resource
 Resource          Resources/cart.resource
 Resource          Resources/checkout.resource
 
-Suite Setup       Open Webshop
+Suite Setup       Browser Init
+Test Setup        Session Init    ${BASE_URL}
 
 *** Variables ***
 # https://github.com/testsmith-io/practice-software-testing
@@ -23,19 +26,9 @@ User Can Reach Checkout Page
     [Documentation]    Test if a logged-in user can add items to the cart.
     ...    Verify the cart items and perform the checkout.
     No Operation
-    # => Call "Login As User" from authentication.resource
-    #    Args: USER_EMAIL, USER_PASSWORD, USER_NAME
-    
-    # => Call "Add Items To Cart" from catalog.resorce
-    #    Args: ITEMS_TO_ADD
-    
-    # => Call "Open Cart" from cart.resource
-    
-    # => Call "" Checkout from checkout.resouce
-    
-    
-*** Keywords ***
-Open Webshop
-    New Browser    chromium    headless=%{ROBOTMK_HEADLESS_HOST=false}
-    New Context  locale=en-US  viewport={ 'width': 1280, 'height': 1024 }
-    New Page       ${BASE_URL}
+    # -> Call "Login As User" from authentication.resource.
+    #    Arguments: ${USER_EMAIL}, ${USER_PASSWORD}, ${USER_NAME}
+    # -> Call "Add Items To Cart" from catalog.resource.
+    #    Argument: @{ITEMS_TO_ADD}
+    # -> Call "Open Cart" from cart.resource.
+    # -> Call "Checkout" from checkout.resource.

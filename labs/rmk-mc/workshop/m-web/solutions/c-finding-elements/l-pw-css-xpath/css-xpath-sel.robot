@@ -1,6 +1,8 @@
 *** Settings ***
-Resource  ../../Resources/BrowserCommon.resource
-Suite Setup  Browser Initialization  ${URL}
+Resource  ../../../Resources/BrowserCommon.resource
+Resource  ../../../c-finding-elements/l-pw-css-xpath/selectors.resource
+Suite Setup  Browser Init
+Test Setup  Session Init  ${URL}
 
 *** Variables ***
 ${URL}  https://todomvc.com/examples/vue/dist/#/
@@ -23,3 +25,8 @@ XPath And CSS Selectors In Action
     #### Task 3
     Highlight Elements  aside.learn   # CSS
     Highlight Elements  //aside[@class='learn']   # XPath
+
+    #### With the selectors from selectors.resource
+    Highlight Elements  ${SEL_TODO_INPUT_XPATH}
+    Highlight Elements  ${SEL_HEADLINE_CSS}
+    Highlight Elements  ${SEL_LEARN_AREA_XPATH}

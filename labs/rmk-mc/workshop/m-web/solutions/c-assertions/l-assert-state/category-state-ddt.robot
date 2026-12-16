@@ -1,6 +1,8 @@
 *** Settings ***
-Resource  ../../Resources/BrowserCommon.resource
-Suite Setup  Browser Initialization  ${URL}
+Resource  ../../../Resources/BrowserCommon.resource
+Resource  ../../../c-assertions/l-assert-state/selectors.resource
+Suite Setup  Browser Init
+Test Setup  Session Init  ${URL}
 Test Template  Verify Category "${category}" Is Visible
 
 *** Variables ***

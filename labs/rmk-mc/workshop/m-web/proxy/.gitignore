@@ -1,0 +1,3 @@
+# The proxy writes these files at runtime.
+certs/
+proxy.log

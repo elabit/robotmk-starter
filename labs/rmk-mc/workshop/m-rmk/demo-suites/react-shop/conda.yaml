@@ -3,10 +3,9 @@ channels:
 dependencies:
 - python=3.12.3
 - pip=23.2.1
-- nodejs=22.11.0
 - pip:
-  - robotframework==7.2
-  - robotframework-browser==19.3
+  - robotframework>=7.5
+  - robotframework-browser[bb]>=21.0
 
 rccPostInstall:
-- rfbrowser init
+- rfbrowser install chromium

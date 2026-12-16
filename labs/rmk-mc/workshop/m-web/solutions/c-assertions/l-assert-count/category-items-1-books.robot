@@ -1,20 +1,20 @@
 *** Settings ***
-Resource  ../../Resources/BrowserCommon.resource
-Suite Setup  Browser Initialization  ${URL}
+Resource  ../../../Resources/BrowserCommon.resource
+Resource  ../../../c-assertions/l-assert-count/selectors.resource
+Suite Setup  Browser Init
+Test Setup  Session Init  ${URL}
 
 *** Variables ***
 ${URL}  https://ginandjuice.shop/catalog
-# Article links inside the category listing
-${SEL_CATEGORY}  //section[@class='container-list-tiles']/a[starts-with(@href, '/catalog/product')]
 
 *** Test Cases ***
 
 Book Category Should Contain Min 3 Articles
     VAR  ${category}  Books
-    Click  "${category}"
+    Click  ${SEL_CATEGORY_BOOKS}
     Get Element Count  
-    ...    ${SEL_CATEGORY}  >=  3
-    ...    message=Expected at least {expected} articles in category ${category}, found {value}.
+    ...    ${SEL_PRODUCT_TILES}  >=  3
+    ...    message=Expected at least 3 articles in category ${category}, found {value}.
     
 
 

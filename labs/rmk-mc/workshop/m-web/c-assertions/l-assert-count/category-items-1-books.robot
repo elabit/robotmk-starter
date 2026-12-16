@@ -1,24 +1,24 @@
 *** Settings ***
-Resource  ../../Resources/BrowserCommon.resource
-Suite Setup  Browser Initialization  ${URL}
+Resource        ../../Resources/BrowserCommon.resource
+# The file selectors.resource contains the selectors for this exercise.
+Resource        selectors.resource
+
+Suite Setup     Browser Init
+Test Setup      Session Init    ${URL}
+
 
 *** Variables ***
-${URL}  https://ginandjuice.shop/catalog
-# Article links inside the category listing
-${SEL_CATEGORY}  //section[@class='container-list-tiles']/a[starts-with(@href, '/catalog/product')]
+${URL}      https://ginandjuice.shop/catalog
 
 
 *** Test Cases ***
-
 Book Category Should Contain Min 3 Articles
-    # Write this test to check that **category 'Books'** contains at least 3 books.  
-    # If not, the message should be: 'Expected at least 3 articles in category Books, found 2.''
-    
-    # -> Navigate to the "books" category
-    No Operation
-    # -> Count the articles in category "books", use ">=" for the assertion,
-    # and provide a custom error message which contains the Category name.
-    # (The selector is provided in the variables section)
-    No Operation
-    
+    # Task: Make sure that the category "Books" contains 3 or more products.
+    # If not, the test must fail with this message:
+    # "Expected at least 3 articles in category Books, found 1."
 
+    # -> Click the category "Books". Use ${SEL_CATEGORY_BOOKS}.
+    No Operation
+    # -> Count the product tiles. Use ${SEL_PRODUCT_TILES}.
+    #    Use the operator ">=" and a custom message with the category name.
+    No Operation
