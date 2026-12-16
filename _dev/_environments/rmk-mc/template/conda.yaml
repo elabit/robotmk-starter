@@ -9,6 +9,7 @@ dependencies:
       - robotframework-crypto==0.3
       - robotframework-requests==0.9.7
       - robotframework-doctestlibrary==0.33.0
+      - mitmproxy==12.3.2
 
 # Install Browser Library binaries after environment creation.
 rccPostInstall:

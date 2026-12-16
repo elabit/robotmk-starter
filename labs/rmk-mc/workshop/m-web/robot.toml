@@ -9,7 +9,7 @@
 description = "Start a local proxy (mitmproxy) before the run. Stop the proxy after the run."
 # RobotCode starts the run through this command.
 # The path is relative to the folder m-web. Start VS Code or the command line in this folder.
-wrapper = ["python", "proxy/with_proxy.py"]
+wrapper = ["python3", "proxy/with_proxy.py"]
 
 # Settings for the proxy. The script proxy/with_proxy.py reads these environment variables.
 [profiles.proxy.env]

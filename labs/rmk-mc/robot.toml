@@ -1,1 +1,20 @@
 extend-python-path = ["lib"]
+
+
+[profiles.proxy]
+description = "Start a local proxy (mitmproxy) before the run. Stop the proxy after the run."
+# RobotCode starts the run through this command.
+# The path is relative to the folder m-web. Start VS Code or the command line in this folder.
+wrapper = ["python3", "/workspaces/lab-rmk-mc/workshop/m-web/proxy/with_proxy.py"]
+
+# Settings for the proxy. The script workshop/m-web/proxy/with_proxy.py reads these environment variables.
+[profiles.proxy.env]
+RMK_PROXY_PORT = "8888"
+RMK_PROXY_USER = "student"
+RMK_PROXY_PASSWORD = "robotmk"
+
+# Settings for the tests. Use the same values as in [profiles.proxy.env].
+[profiles.proxy.variables]
+PROXY_SERVER = "http://127.0.0.1:8888"
+PROXY_USER = "student"
+PROXY_PASSWORD = "robotmk"

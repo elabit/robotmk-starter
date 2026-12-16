@@ -12,5 +12,6 @@ dependencies:
   # Local proxy for the exercise c-advanced/l-proxy
   - mitmproxy==12.3.2
 
+# Install Browser Library binaries after environment creation.
 rccPostInstall:
 - rfbrowser install chromium
