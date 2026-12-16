@@ -119,7 +119,8 @@ python3 .github/scripts/update_suite_table.py .
 
 Wird ausgelöst:
 - Nach erfolgreichem CI-Lauf (`workflow_run` auf `Run Suites`)
-- Bei Push auf `main` mit Änderungen in `conda.yaml`-Dateien
+- Bei Push auf `main` mit Änderungen in `conda.yaml`-Dateien oder in `labs/**`
+  (Labs laufen nicht durch `Run Suites`)
 - Manuell (`workflow_dispatch`)
 
 Committet Änderungen mit `[skip ci]` um Endlosschleifen zu vermeiden.

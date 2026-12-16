@@ -12,8 +12,15 @@ on:
     paths:
       - "examples/*/conda.yaml"
       - "templates/*/conda.yaml"
+      # Labs are not tested, so Run Suites never starts this for them.
+      - "labs/**"
       - ".github/scripts/update_suite_table.py"
   workflow_dispatch:
+
+# One run at a time: each run commits README.md to main.
+concurrency:
+  group: update-readme
+  cancel-in-progress: false
 
 jobs:
   update-readme:

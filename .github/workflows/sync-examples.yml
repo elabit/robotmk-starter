@@ -6,6 +6,12 @@ on:
     workflows: ["Run Suites"]
     types: [completed]
     branches: [main]
+  # Labs are not tested (Run Suites ignores labs/), so a lab change syncs at
+  # once on push. Only labs then: examples and os/ wait for their tests.
+  push:
+    branches: [main]
+    paths:
+      - "labs/**"
   # Manual trigger (e.g. to sync a single example or lab, or force a full sync)
   workflow_dispatch:
     inputs:
@@ -22,12 +28,19 @@ on:
         required: false
         default: ""
 
+# One sync at a time: a push that changes labs/ and examples/ starts this
+# workflow twice (push, then after Run Suites).
+concurrency:
+  group: sync-examples
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     # For workflow_run: only proceed if the triggering workflow succeeded
     if: >
       github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'push' ||
       github.event.workflow_run.conclusion == 'success'
 
     steps:
@@ -43,5 +56,6 @@ jobs:
           GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          SYNC_SCOPE: ${{ github.event_name == 'push' && 'labs' || 'all' }}
         run: |
           bash .github/scripts/sync-examples.sh "${{ github.event.inputs.example }}" "${{ github.event.inputs.lab }}" "${{ github.event.inputs.os }}"

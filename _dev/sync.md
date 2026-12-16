@@ -6,7 +6,15 @@ in Codespaces öffnen können, ohne den ganzen Starter zu clonen.
 
 ## Workflow: `sync-examples.yml`
 
-Wird ausgelöst nach erfolgreichem CI-Lauf (`workflow_run` auf `Run Suites`) oder manuell.
+Wird ausgelöst:
+- nach erfolgreichem CI-Lauf (`workflow_run` auf `Run Suites`): alles,
+- bei Push auf `main` mit Änderungen in `labs/**`: nur Labs (`SYNC_SCOPE=labs`).
+  Labs laufen nicht durch `Run Suites` (Workshop-Code muss nicht grün sein),
+  also syncen sie ohne Tests,
+- manuell (`workflow_dispatch`, optional ein Beispiel/Lab/OS).
+
+Läuft nie parallel (`concurrency`), weil ein Push auf `labs/` und `examples/` den
+Workflow zweimal startet.
 Benötigt das Secret `SYNC_TOKEN` (PAT mit `Contents` + `Administration` Write auf die
 `robotmk`-Org).
 

@@ -22,6 +22,9 @@ ORG="robotmk"
 EXAMPLE_FILTER="${1:-}"
 LAB_FILTER="${2:-}"  # passed as second arg from workflow (--lab value handled by caller)
 OS_FILTER="${3:-}"
+# all (default) or labs: the push trigger for labs/ syncs labs only, because
+# examples/ and os/ sync only after their tests passed.
+SYNC_SCOPE="${SYNC_SCOPE:-all}"
 SOURCE_SHA="${GITHUB_SHA:-$(git -C "${REPO_ROOT}" rev-parse HEAD)}"
 SOURCE_REPO="${GITHUB_REPOSITORY:-elabit/robotmk-starter}"
 
@@ -319,13 +322,15 @@ sync_os() {
 
 # ─── Main ────────────────────────────────────────────────────────────────────
 
-echo "=== Syncing examples/ ==="
-for dir in "${EXAMPLES_DIR}"/*/; do
-  name="$(basename "${dir}")"
-  if [[ -z "${EXAMPLE_FILTER}" || "${name}" == "${EXAMPLE_FILTER}" ]]; then
-    sync_example "${name}"
-  fi
-done
+if [[ "${SYNC_SCOPE}" == "all" ]]; then
+  echo "=== Syncing examples/ ==="
+  for dir in "${EXAMPLES_DIR}"/*/; do
+    name="$(basename "${dir}")"
+    if [[ -z "${EXAMPLE_FILTER}" || "${name}" == "${EXAMPLE_FILTER}" ]]; then
+      sync_example "${name}"
+    fi
+  done
+fi
 
 echo ""
 echo "=== Syncing labs/ ==="
@@ -340,7 +345,7 @@ fi
 
 echo ""
 echo "=== Syncing os/ ==="
-if [[ -d "${OS_DIR}" ]]; then
+if [[ "${SYNC_SCOPE}" == "all" && -d "${OS_DIR}" ]]; then
   for dir in "${OS_DIR}"/*/; do
     name="$(basename "${dir}")"
     if [[ -z "${OS_FILTER}" || "${name}" == "${OS_FILTER}" ]]; then

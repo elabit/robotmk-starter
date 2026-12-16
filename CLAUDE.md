@@ -49,7 +49,7 @@ task shell EXAMPLE=<name>        # shell inside its RCC environment
 
 - `run-suites.yml` runs changed `examples/`, `templates/` and `os/` dirs (matrix os × suite) on `main`, `compat/**` and PRs. Labs are not tested in CI. Run it locally with `act` (see `_dev/ci.md`).
 - `update-readme.yml` regenerates the root README tables between the `<!-- *-TABLE-START/END -->` markers using `.github/scripts/update_suite_table.py`. Descriptions come from the `Documentation` of the first `.robot` file, so edit that rather than the tables.
-- `sync-examples.yml` mirrors each example to `robotmk/example-<name>`. Labs are published to their own repos by hand.
+- `sync-examples.yml` mirrors examples, labs and os/ to `robotmk/example-<name>`, `robotmk/lab-<name>`, `robotmk/os-<slug>` after a green `Run Suites`. A push to `main` that changes `labs/**` syncs the labs at once, untested; `update-readme.yml` runs on it too.
 - Commits follow Conventional Commits (release-please): `feat`, `fix`, `docs`, `chore`, `build`, `test`, `ops`, `refactor`, `perf`, `style`. `main` holds the newest dependency set; older combinations live on `compat/**` branches.
 
 ## Further docs (German)
