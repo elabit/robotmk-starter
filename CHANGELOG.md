@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.7.0](https://github.com/elabit/robotmk-starter/compare/v1.6.1...v1.7.0) (2026-12-18)
+
+
+### Features
+
+* add api-roombooking example and rf-librequests environment ([194dfdc](https://github.com/elabit/robotmk-starter/commit/194dfdc9e961bdb4fcb9097af93889610ea331fd))
+* add api-roombooking example and rf-librequests environment ([ce85184](https://github.com/elabit/robotmk-starter/commit/ce8518446d265b0ea19236e487a208cc5d73af33))
+* **devcontainer:** python.terminal.activateEnvironment false in all codespaces ([014fe7c](https://github.com/elabit/robotmk-starter/commit/014fe7c176fee6ecc39d2ab230a8f6209f7ea046))
+* lab for the Robotmk Masterclass ([0a8f914](https://github.com/elabit/robotmk-starter/commit/0a8f914733967c6455a2f6b17622e17ac0abcbf9))
+* **lab:** add the host container to the monitoring, by hand or with cmk-add-host ([3ca9274](https://github.com/elabit/robotmk-starter/commit/3ca9274c163345b3533791acfaadc62e92baf471))
+* **lab:** build the RCC environment at codespace creation in rmk-mc ([8baa51a](https://github.com/elabit/robotmk-starter/commit/8baa51a185ac035fd2f757da56c0145ca5c6077d))
+* **lab:** Checkmk on demand, RCC prebuild and host onboarding in rmk-mc ([2d36f6c](https://github.com/elabit/robotmk-starter/commit/2d36f6c68031ea869f938877bb74a1d07587f6f8))
+* **lab:** cmk-start asks for the Checkmk version ([daba994](https://github.com/elabit/robotmk-starter/commit/daba99442275cce90cfce96ac684d624333c0c97))
+* **lab:** hide the monitored host's standard services ([08a54de](https://github.com/elabit/robotmk-starter/commit/08a54deb4bd4dcfd126b69c2aba03491cab9faba))
+* **lab:** rename the monitored container from host to rmk ([40d162d](https://github.com/elabit/robotmk-starter/commit/40d162d8654083093e62a866462515e3db493f8d))
+* **lab:** start Checkmk on demand in rmk-mc ([f1b6619](https://github.com/elabit/robotmk-starter/commit/f1b6619dafd7a953cc476cf73ae4c9552f8db34d))
+* **lab:** vim and SYSTEMD_EDITOR in both containers ([6f4f72b](https://github.com/elabit/robotmk-starter/commit/6f4f72b8b5781534332b580a5080411ed58281a3))
+
+
+### Bug Fixes
+
+* **lab:** Checkmk unreachable in Codespaces, and stuck at the trial gate ([53dd526](https://github.com/elabit/robotmk-starter/commit/53dd526ca6874bae73595ed79f738b9f173a6e5f))
+* **lab:** Checkmk unreachable in Codespaces, and stuck at the trial gate ([cd06810](https://github.com/elabit/robotmk-starter/commit/cd0681080322394b1f087ee87bd7a4ce60eb116a))
+* **lab:** CryptoLibrary password comment in the rmk-mc .env source ([24b3c9f](https://github.com/elabit/robotmk-starter/commit/24b3c9f2b395a0e651c6829d4d332fcefce88b23))
+* **lab:** desktop 502 without Checkmk, boot stuck, scripts hit foreign sites ([963c412](https://github.com/elabit/robotmk-starter/commit/963c41246401521efd023d61e40289b0402e87a0))
+* **lab:** log in a browser tab, CMK entries in the desktop menu, no Firefox tab restore ([de15a05](https://github.com/elabit/robotmk-starter/commit/de15a05d6ba28e2439fef1d09d5c6c0e22ac8288))
+* **lab:** no Firefox privacy notice tab, learner opens Checkmk and log.html by hand ([f38347d](https://github.com/elabit/robotmk-starter/commit/f38347d74b064005296f6d7da9f16d02566d47fd))
+* **lab:** VS Code and RobotCode did not use the RCC environment in cmk25-split ([ee3757e](https://github.com/elabit/robotmk-starter/commit/ee3757e92e490b12aeee577eb0f9cf39c4d24b49))
+
 ## [1.6.1](https://github.com/elabit/robotmk-starter/compare/v1.6.0...v1.6.1) (2026-09-04)
 
 
